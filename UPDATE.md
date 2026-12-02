@@ -120,7 +120,7 @@ docker compose exec app php artisan test
       - IMAP mailboxes work right away.
       - Gmail / Outlook one-click: System › Integrations › **How to set up** (`INTEGRATIONS.md` §1.1, or §2 for the hub).
       - Agents: a role with `dashboard.view` + `tickets.view/reply/manage` (`INTEGRATIONS.md` §3.1).
-      - Website chat: run `php artisan migrate` again if you updated before it existed, then Integrations › Website chat › Set up (`INTEGRATIONS.md` §3.2).
+      - Website chat: run `php artisan migrate` again if you updated before it existed, then Integrations › Website chat › Set up (`WEBSITE_CHAT.md`).
 14. **Headless (only if the website is a separate Next.js / React app):** add the `FRONTEND_*`, `CORS_ALLOWED_ORIGINS`, `CONTENT_API_CACHE` lines from `.env.example`, then follow `HEADLESS.md`. Test: `curl http://localhost:8080/api/v1/content/site`. Without `FRONTEND_URL` nothing changes.
 15. Going live? Follow `DEPLOY.md` (first install, HTTPS, backups to S3, launch checklist).
 16. Optional demo customers: `docker compose exec app php artisan db:seed --class="App\Modules\Customers\Database\Seeders\CustomerSeeder"`, then sign in at `/account/login` with `demo@customer.test` / `Secret#123`.

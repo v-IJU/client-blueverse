@@ -244,6 +244,8 @@ ticket takes it.
 
 ## 3.2 Website chat
 
+Full guide (flow, code, API, debugging): **[WEBSITE_CHAT.md](WEBSITE_CHAT.md)**.
+
 A chat bubble on the website; every chat becomes a ticket (channel "Website chat"). There's nothing to connect and nothing to approve.
 
 **Switch it on:** System › Integrations › **Website chat** › Set up:

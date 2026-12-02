@@ -2552,7 +2552,7 @@ Guide for clients and setup: **INTEGRATIONS.md**. Code map:
 | History lines (assigned, status…) | `Ticket::logEvent()`, message type `event` |
 | Setup guide on the cards (A / B / C + redirect URLs) | `app/Modules/Integrations/Views/admin/_setup.blade.php` |
 | Gmail / Outlook on/off | settings `integrations_google`, `integrations_microsoft` (Settings › Integrations), `Providers::enabled()` |
-| Website chat: logic / API / script | `Tickets/Support/ChatWidget.php`, `Controllers/Content/ChatController.php` (`/api/v1/content/chat/*`), `Resources/chat-widget.js` served at `/chat-widget.js` |
+| Website chat (guide: WEBSITE_CHAT.md): logic / API / script | `Tickets/Support/ChatWidget.php`, `Controllers/Content/ChatController.php` (`/api/v1/content/chat/*`), `Resources/chat-widget.js` served at `/chat-widget.js` |
 | Live thread refresh (admin) | `admin.tickets.thread` + `[data-live-thread]` in `resources/admin/js/forms.js` |
 | Tests | `tests/Feature/IntegrationsTicketsTest.php`, `tests/Feature/ChatWidgetTest.php` |
 
