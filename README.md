@@ -25,6 +25,7 @@ No Filament, Livewire or Nova: controllers, Blade views and form requests you ca
 | How the code works and how to change it (deep dive) | [README_DEVELOPER.md](README_DEVELOPER.md) |
 | Full command reference with all options | [README_PROJECT_CMD.md](README_PROJECT_CMD.md) |
 | Build a mobile app / frontend against the API | [API_GUIDE.md](API_GUIDE.md) + `/docs/api` |
+| Support tickets from Gmail / Outlook / IMAP, one-click mailbox connect | [INTEGRATIONS.md](INTEGRATIONS.md) |
 | Separate React / Next.js website using LaunchKit as CMS (headless) | [HEADLESS.md](HEADLESS.md) + frontend starter [dhina-tech-launchkit-next](https://github.com/v-IJU/dhina-tech-launchkit-next) |
 | Connect AI clients (MCP), the AI assistant, add AI tools | [AI.md](AI.md) |
 | How SaaS mode works (DNS, SSL, gateways, convert) | [SAAS.md](SAAS.md) |
@@ -387,6 +388,13 @@ Full guide for app developers (sign-in flow, errors, pagination, React Native ex
 - **Queues**: Redis + Horizon (`/admin/horizon`). Mails, notifications, image conversions and backups are queued; restart Horizon after changing job code.
 - **Scheduler**: `routes/console.php` (`art schedule:list`). Runs in the `scheduler` container.
 - **Errors**: Admin → System → Monitoring → Error log (with alerts), Failed jobs, Log files.
+- **Tickets + Integrations**: every email to a connected mailbox becomes a ticket (threading, statuses, priorities, internal notes, history, replies from the same address).
+  - Mailboxes:
+    - **IMAP** (any mailbox with a password or app password) works right away.
+    - **Gmail / Outlook one-click** works with an app registered by the client (A), by you (B), or through the Dhina **Connect Hub** (C). System › Integrations › "How to set up" has the steps and this site's redirect URLs.
+  - Turn the Gmail / Outlook cards on or off in Settings › Integrations.
+  - Ticket agents: a role with `tickets.view/reply/manage`. Mailboxes can share new tickets between a role (fewest open tickets first). Agents reassign, and history lines show who did what.
+  - See [INTEGRATIONS.md](INTEGRATIONS.md).
 - **Headless** (website built separately in Next.js / React): public Content API `/api/v1/content/…` (pages with resolved blocks, blog, menus, settings, forms), CORS, revalidation webhook, frontend email links, Settings → Headless redirect. Module endpoints live in `Routes/content.php`; models opt in with `TouchesContent` + `toContent()`. See [HEADLESS.md](HEADLESS.md). Frontend starter: [dhina-tech-launchkit-next](https://github.com/v-IJU/dhina-tech-launchkit-next).
 
 ### AI & MCP

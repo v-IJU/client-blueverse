@@ -74,6 +74,10 @@ $perTenant('sanctum:prune-expired', ['--hours' => 24])->dailyAt('04:00')->onOneS
 Schedule::command('queue:prune-failed --hours=168')->daily()->onOneServer();
 $perTenant('auth:clear-resets')->everyFifteenMinutes()->onOneServer();
 
+// Tickets: new emails from connected mailboxes (Gmail, Outlook, IMAP) every minute. Each mailbox is a
+// queued job (unique, so a slow one never runs twice). Does nothing when no mailbox is connected.
+$perTenant('tickets:fetch')->everyMinute()->withoutOverlapping()->onOneServer()->when(fn () => module_enabled('tickets'));
+
 // SaaS mode: billing and usage (central). Trials, failed payments, grace periods → suspended.
 if (Tenancy::enabled()) {
     Schedule::command('saas:check-subscriptions')->hourly()->onOneServer();

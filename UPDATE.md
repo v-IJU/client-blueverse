@@ -1,4 +1,4 @@
-# Update v1.3: SaaS mode (optional), S3 uploads, Production deploy, Monitoring, Customer accounts, Trash, CSV import, REST API, Multi-language, Sign-in history, Passkeys, Team chat, Excel import/export, Headless Content API
+# Update v1.3: SaaS mode (optional), S3 uploads, Production deploy, Monitoring, Customer accounts, Trash, CSV import, REST API, Multi-language, Sign-in history, Passkeys, Team chat, Excel import/export, Headless Content API, Tickets + one-click mailbox Integrations
 
 This update adds these features to an existing project made from the starter. It **includes everything from v1.1 and v1.2**, so apply it the same way whatever you applied before. Full explanations are in `README_DEVELOPER.md` sections 23–29 and `DEPLOY.md`; commands are in `README_PROJECT_CMD.md` sections 14 and 17–19.
 
@@ -22,6 +22,7 @@ This update adds these features to an existing project made from the starter. It
 | **Passkeys** | "Sign in with a passkey" on the admin and customer sign-in pages; add them in Profile → Security / My account → Security. Settings → Security / Customers to turn off |
 | **Request-forgery hardening** | Laravel 13 `PreventRequestForgery` set explicitly in `bootstrap/app.php`: other sites and sibling tenant subdomains can't post forms |
 | **AI & MCP** | MCP server at `/mcp` for Claude / ChatGPT / Cursor + in-panel assistant (Laravel AI SDK). Off by default: Settings → AI. See **`AI.md`** |
+| **Tickets + Integrations** | New modules: Main › Tickets and System › Integrations. Mailboxes: IMAP right away; Gmail / Outlook one-click with the client's own app, your own app, or the Connect Hub (setup guide on each card). Emails become tickets, staff reply from the same address. Ticket agent roles, share new tickets between a role, reassign with history. Settings › Integrations (show Gmail / Outlook), Settings › Tickets. New package `webklex/php-imap`, scheduler entry `tickets:fetch` (every minute). **`INTEGRATIONS.md`** |
 | **Headless / Content API** | Use LaunchKit as CMS + API for a separate Next.js / React website: `/api/v1/content/…` (site, menus, pages with blocks, blog, sliders, services, testimonials, FAQs, contact + newsletter), CORS, revalidation webhook, customer emails linking to the frontend, Settings → Headless. Nothing changes until `FRONTEND_URL` is set. **`HEADLESS.md`** |
 | **SaaS mode (optional)** | Off by default, nothing changes until you turn it on. Plans, tenants with their own database, Razorpay + Stripe, signup, console: **`SAAS.md`**. Convert this install: `php artisan tenancy:convert` |
 | **Uploads on S3 or local** | `.env` `UPLOADS_DISK=public` (this server) or `s3` (your bucket). All uploads use the new `uploads` disk |
@@ -110,10 +111,19 @@ docker compose exec app php artisan test
 10. **Import & export:** try it on FAQs → Import with an .xlsx file. Big files (over 1,000 rows) run on their own **imports** queue: add `IMPORT_QUEUE_CONNECTION=redis-imports` and `IMPORT_QUEUE=imports` from `.env.example` and `docker compose restart horizon` (the new `supervisor-imports` runs them). On SQS: leave `IMPORT_QUEUE_CONNECTION` empty, create an SQS queue **imports** with visibility timeout ≥ 3600 s and run `php artisan queue:work sqs --queue=imports --timeout=3600 --tries=1`. Two import styles: row by row (`ModuleImport`, e.g. FAQs) and chunk (`ChunkImport`, e.g. Subscribers), see README_DEVELOPER §24. Settings → Import & export has the thresholds. Locally, the **Debugbar** appears at the bottom of every page (Views tab = which Blade files the page uses); add the `DEBUGBAR_*` lines from `.env.example`.
 11. **Team chat:** Roles → tick `chat.view` for every role that should chat (Editor: also tick it, existing roles don't get it automatically) and `chat.start` for roles that may start conversations. Add `CHAT_DISK=` and `AWS_CHAT_PREFIX=chat` from `.env.example` (empty = private local folder, or S3 when your uploads are on S3). SaaS: add **Team chat** to plans under Console → Plans (new installs: Business and Enterprise). Test list: `README_DEVELOPER.md` §33.
 12. **Passkeys:** on by default. Sign in, open Profile → Security → Passkeys, enter your password and tap *Add passkey*. Passkeys need **HTTPS** (or `localhost` / `*.localhost` while developing) and are tied to the address you add them on: a passkey added on `laravelnews.localhost` only works there. Turn off in Settings → Security (*Passkey sign-in for staff*) or Settings → Customers.
-13. **Headless (only if the website is a separate Next.js / React app):** add the `FRONTEND_*`, `CORS_ALLOWED_ORIGINS`, `CONTENT_API_CACHE` lines from `.env.example`, then follow `HEADLESS.md`. Test: `curl http://localhost:8080/api/v1/content/site`. Without `FRONTEND_URL` nothing changes.
-14. Going live? Follow `DEPLOY.md` (first install, HTTPS, backups to S3, launch checklist).
-15. Optional demo customers: `docker compose exec app php artisan db:seed --class="App\Modules\Customers\Database\Seeders\CustomerSeeder"`, then sign in at `/account/login` with `demo@customer.test` / `Secret#123`.
-16. Try the API:
+13. **Tickets + Integrations:**
+    - Install the package: `composer require webklex/php-imap:^6.2`. Your own `composer.lock` doesn't have it yet, so a plain `composer install` skips it. Commit `composer.json` and `composer.lock` afterwards.
+    - Run `php artisan migrate`, then `php artisan module:sync` (new permissions + menu items), then `php artisan optimize:clear`.
+    - Rebuild the admin JS: `docker compose run --rm node sh -c "npm install && npm run build"`, or nothing if the `node` dev container is running.
+    - Add the `INTEGRATIONS_*` / `TICKETS_DISK` lines from `.env.example`. The scheduler and the queue must run.
+    - Then:
+      - IMAP mailboxes work right away.
+      - Gmail / Outlook one-click: System › Integrations › **How to set up** (`INTEGRATIONS.md` §1.1, or §2 for the hub).
+      - Agents: a role with `dashboard.view` + `tickets.view/reply/manage` (`INTEGRATIONS.md` §3.1).
+14. **Headless (only if the website is a separate Next.js / React app):** add the `FRONTEND_*`, `CORS_ALLOWED_ORIGINS`, `CONTENT_API_CACHE` lines from `.env.example`, then follow `HEADLESS.md`. Test: `curl http://localhost:8080/api/v1/content/site`. Without `FRONTEND_URL` nothing changes.
+15. Going live? Follow `DEPLOY.md` (first install, HTTPS, backups to S3, launch checklist).
+16. Optional demo customers: `docker compose exec app php artisan db:seed --class="App\Modules\Customers\Database\Seeders\CustomerSeeder"`, then sign in at `/account/login` with `demo@customer.test` / `Secret#123`.
+17. Try the API:
    ```bash
    curl -X POST http://localhost:8080/api/v1/auth/token -H "Content-Type: application/json" \
      -d '{"email":"YOUR_ADMIN_EMAIL","password":"YOUR_PASSWORD","device_name":"test"}'

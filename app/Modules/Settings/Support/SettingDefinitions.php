@@ -172,6 +172,25 @@ class SettingDefinitions
                     'chat_retention_days' => ['type' => 'number', 'label' => 'Delete messages after (days)', 'rules' => ['nullable', 'integer', 'min:0', 'max:3650'], 'default' => 0, 'hint' => '0 = keep forever. Older messages and their files are removed every night.'],
                 ],
             ],
+            'integrations' => [
+                'module' => 'integrations',
+                'label' => 'Integrations', 'icon' => 'bi-plug', 'description' => 'Which one-click connect buttons System > Integrations shows. Turned off: the card is hidden and nobody can connect that service (already connected mailboxes keep working until disconnected). "Other email (IMAP)" is always available. Setup guide: the "How to set up" button on each card, or INTEGRATIONS.md.',
+                'fields' => [
+                    'integrations_google' => ['type' => 'toggle', 'label' => 'Gmail / Google Workspace one-click connect', 'rules' => ['boolean'], 'default' => true],
+                    'integrations_microsoft' => ['type' => 'toggle', 'label' => 'Outlook / Microsoft 365 one-click connect', 'rules' => ['boolean'], 'default' => true],
+                ],
+            ],
+            'tickets' => [
+                'module' => 'tickets',
+                'label' => 'Tickets', 'icon' => 'bi-ticket-detailed', 'description' => 'Support tickets from connected mailboxes. Connect Gmail, Outlook or any IMAP mailbox in System > Integrations; new emails arrive every minute.',
+                'fields' => [
+                    'ticket_prefix' => ['type' => 'text', 'label' => 'Ticket number prefix', 'rules' => ['nullable', 'string', 'max:8', 'regex:/^[A-Za-z]*$/'], 'default' => 'TKT', 'hint' => 'Letters only. Ticket 42 shows as TKT-00042, also in email subjects, so customers\' replies find their ticket.'],
+                    'ticket_reopen_closed' => ['type' => 'toggle', 'label' => 'Reopen closed tickets when the customer replies', 'rules' => ['boolean'], 'default' => true, 'hint' => 'Resolved and waiting tickets always reopen.'],
+                    'ticket_auto_acknowledge' => ['type' => 'toggle', 'label' => 'Send an automatic "we received your request" email', 'rules' => ['boolean'], 'default' => true, 'span' => true],
+                    'ticket_acknowledge_message' => ['type' => 'textarea', 'label' => 'Automatic reply', 'rules' => ['nullable', 'string', 'max:3000'], 'default' => "Hi {name},\n\nThanks for contacting us. We have received your request ({ticket}) and will reply as soon as possible.\n\nYou can reply to this email to add more details.\n\n{site}", 'span' => true, 'hint' => 'Placeholders: {name} {ticket} {subject} {site}. Never sent to automatic emails (out-of-office, newsletters).'],
+                    'ticket_signature' => ['type' => 'textarea', 'label' => 'Signature under staff replies', 'rules' => ['nullable', 'string', 'max:1000'], 'default' => "{agent}\n{site}", 'span' => true, 'hint' => 'Placeholders: {agent} {site}. Leave empty for none.'],
+                ],
+            ],
             'headless' => [
                 'label' => 'Headless', 'icon' => 'bi-diagram-3', 'description' => 'Using a separate website (React / Next.js on another domain) with this app as the CMS and API. Set FRONTEND_URL, FRONTEND_REVALIDATE_URL and FRONTEND_REVALIDATE_SECRET in .env first. Content API: /api/v1/content/… (see HEADLESS.md and API docs).',
                 'fields' => [

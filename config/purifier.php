@@ -31,6 +31,16 @@ return [
             'AutoFormat.AutoParagraph' => true,
             'AutoFormat.RemoveEmpty' => true,
         ],
+        // Incoming customer emails (Tickets): keeps the layout of normal emails, drops scripts, forms,
+        // styles blocks and anything active. Remote images are blocked by the admin's CSP anyway.
+        'email' => [
+            'HTML.Doctype' => 'HTML 4.01 Transitional',
+            'HTML.Allowed' => 'div,p,br,hr,span,b,strong,i,em,u,s,strike,sub,sup,small,font[color],a[href|title],ul,ol,li,blockquote,pre,code,h1,h2,h3,h4,h5,h6,table[width|border|cellpadding|cellspacing],thead,tbody,tfoot,tr,th[colspan|rowspan|align],td[colspan|rowspan|align|width],img[src|alt|width|height],p[style],span[style],div[style],td[style]',
+            'CSS.AllowedProperties' => 'font-weight,font-style,text-decoration,color,background-color,text-align,padding,padding-left,margin-left',
+            'URI.AllowedSchemes' => ['http' => true, 'https' => true, 'mailto' => true, 'tel' => true],
+            'HTML.TargetBlank' => true,
+            'AutoFormat.RemoveEmpty' => true,
+        ],
         'test' => [
             'Attr.EnableID' => 'true',
         ],

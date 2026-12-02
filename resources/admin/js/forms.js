@@ -113,3 +113,13 @@ document.addEventListener('change', (e) => {
     box.innerHTML = '';
     box.append(img);
 });
+
+// <form data-auto-submit>: submits as soon as a select / checkbox inside it changes (e.g. ticket status).
+document.querySelectorAll('form[data-auto-submit]').forEach((form) => {
+    form.addEventListener('change', (e) => {
+        if (e.target.matches('select, input[type=checkbox], input[type=radio]')) form.requestSubmit();
+    });
+});
+
+// [data-scroll-bottom]: long conversations open at the newest message.
+document.querySelectorAll('[data-scroll-bottom]').forEach((el) => { el.scrollTop = el.scrollHeight; });

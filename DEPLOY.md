@@ -467,6 +467,10 @@ Short alias on the server: `echo "alias dc='docker compose -f compose.prod.yaml'
 - [ ] Real mail (SES/SMTP); send a test from **Settings → Mail**
 - [ ] `IMPORT_QUEUE_CONNECTION=redis-imports`, `IMPORT_QUEUE=imports` (or the SQS setup in section 5.1)
 - [ ] `UPLOADS_DISK=s3` if you have (or may later have) more than one server
+- [ ] Tickets: the scheduler and queue are running (`tickets:fetch` every minute).
+  - Gmail / Outlook one-click: either the provider keys in `.env` (option A/B), with the **live https** redirect URLs from Integrations › How to set up registered at Google / Microsoft, or the `INTEGRATIONS_HUB_*` lines (option C, INTEGRATIONS.md §2.4).
+  - The hub itself: `INTEGRATIONS_HUB_SERVER=true` plus the Google / Microsoft keys.
+  - Note the Microsoft client secret expiry date.
 - [ ] Headless website (Next.js on another domain)? `FRONTEND_URL`, `FRONTEND_REVALIDATE_URL`, `FRONTEND_REVALIDATE_SECRET`, `CORS_ALLOWED_ORIGINS` set; after go-live **Settings → Headless** redirect on (HEADLESS.md §5)
 - [ ] Never `APP_DEBUG=true`: Debugbar isn't even installed in the image (`--no-dev`), but error pages would show secrets
 

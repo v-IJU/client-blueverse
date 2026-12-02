@@ -2531,3 +2531,28 @@ Full guide with Next.js code: **HEADLESS.md**. How it's built:
 
 Rules: never return a model directly (always `toContent()`, so new columns don't leak); only
 published / active rows; image fields through `absolute_url()`. Tests: `tests/Feature/HeadlessContentApiTest.php`.
+
+## 35. Integrations (Connect Hub) and Tickets
+
+Guide for clients and setup: **INTEGRATIONS.md**. Code map:
+
+| Piece | File |
+|---|---|
+| Connected accounts | `app/Modules/Integrations/Models/Integration.php` (credentials `encrypted:array`, settings incl. sync cursor) |
+| Provider list + OAuth endpoints/scopes | `app/Modules/Integrations/Support/Providers.php` |
+| Hub (server side): OAuth with PKCE, refresh, revoke | `Support/Hub/HubServer.php`, routes in `Providers/IntegrationsServiceProvider.php`, `Controllers/Hub/HubController.php` |
+| Install side: connect URL, signed result, access tokens (cached) | `Support/HubClient.php` (remote hub or local = own keys) |
+| HMAC tokens / signed requests | `Support/Hub/Signer.php` |
+| Hub installs CLI | `Console/HubInstallCommand.php` (`integrations:hub-install`) |
+| Mailbox drivers | `Support/Mail/{OutlookDriver,GmailDriver,ImapDriver}.php` implement `MailboxDriver` |
+| Email → ticket | `app/Modules/Tickets/Support/InboundProcessor.php` (+ `ParsedEmail`, `EmailBody`) |
+| Replies / acknowledgements | `Support/TicketMailer.php` → `Jobs/SendTicketMessage.php` |
+| Fetch loop | `tickets:fetch` (scheduler, every minute) → `Jobs/FetchMailbox.php` (unique per mailbox) |
+| Who gets a new ticket (person / role, fewest open first) | `app/Modules/Tickets/Support/TicketAssigner.php` |
+| History lines (assigned, status…) | `Ticket::logEvent()`, message type `event` |
+| Setup guide on the cards (A / B / C + redirect URLs) | `app/Modules/Integrations/Views/admin/_setup.blade.php` |
+| Gmail / Outlook on/off | settings `integrations_google`, `integrations_microsoft` (Settings › Integrations), `Providers::enabled()` |
+| Tests | `tests/Feature/IntegrationsTicketsTest.php` |
+
+Rules: never log or return tokens/credentials; drivers return raw MIME so one parser handles every
+provider; anything automated (Auto-Submitted, bulk, bounces) is never answered.

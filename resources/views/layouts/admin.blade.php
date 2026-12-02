@@ -82,6 +82,9 @@
                                 @if ($item['key'] === 'inbox' && ($unreadMessages = \App\Modules\Inbox\Models\ContactMessage::unread()->count()))
                                     <span class="badge bg-danger rounded-pill">{{ $unreadMessages }}</span>
                                 @endif
+                                @if ($item['key'] === 'tickets' && ! empty($ticketsUnread))
+                                    <span class="badge bg-danger rounded-pill">{{ $ticketsUnread > 99 ? '99+' : $ticketsUnread }}</span>
+                                @endif
                             </a>
                         @endif
                     @endforeach

@@ -1,0 +1,17 @@
+{
+    "name": "Integrations",
+    "slug": "integrations",
+    "description": "Connect Gmail, Outlook / Microsoft 365 and other mailboxes with one click (no API keys for the client). Used by Tickets; later WhatsApp and more.",
+    "version": "1.0.0",
+    "enabled": true,
+    "core": false,
+    "order": 6,
+    "central": true,
+    "tenant": true,
+    "permissions": [
+        { "key": "integrations", "label": "Integrations", "actions": ["view", "manage"] }
+    ],
+    "menu": [
+        { "key": "integrations", "group": "System", "label": "Integrations", "icon": "bi-plug", "route": "admin.integrations.index", "permission": "integrations.view", "order": 905 }
+    ]
+}
