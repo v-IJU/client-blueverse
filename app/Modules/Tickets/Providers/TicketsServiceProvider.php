@@ -7,6 +7,7 @@ namespace App\Modules\Tickets\Providers;
 use App\Models\User;
 use App\Modules\Tickets\Console\FetchTicketsCommand;
 use App\Modules\Tickets\Models\Ticket;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
@@ -17,6 +18,21 @@ class TicketsServiceProvider extends ServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $this->commands([FetchTicketsCommand::class]);
+        }
+
+        // The chat widget script: no session, no cookies, cacheable, embeddable on other domains.
+        if (! $this->app->routesAreCached()) {
+            Route::get('chat-widget.js', function () {
+                $file = dirname(__DIR__).'/Resources/chat-widget.js';
+
+                return response((string) file_get_contents($file), 200, [
+                    'Content-Type' => 'application/javascript; charset=utf-8',
+                    'Cache-Control' => 'public, max-age=3600',
+                    'ETag' => '"'.md5_file($file).'"',
+                    'Access-Control-Allow-Origin' => '*',
+                    'X-Content-Type-Options' => 'nosniff',
+                ]);
+            })->name('chat-widget.js');
         }
 
         // Unread tickets count next to "Tickets" in the sidebar.

@@ -73,6 +73,8 @@ Base: `https://api.client.com/api/v1/content`. No token. JSON. Full reference wi
 | GET | `/sliders` `/services` `/testimonials` `/faqs?group=` | active items in admin order | same name |
 | POST | `/contact` | `{name, email, phone?, subject?, message, page?}` → 201 | – |
 | POST | `/newsletter` | `{email}` → 201 | – |
+| GET | `/chat/config` | website chat on/off, title, greeting, colour | – |
+| POST | `/chat/start`, GET/POST `/chat/messages` | website chat (header `X-Chat-Token`); easiest via `<script src="{LaunchKit}/chat-widget.js">` | – |
 
 - **Language**: `?lang=ta` or the `Accept-Language` header (languages enabled in Settings → Languages).
   Falls back to the main language when a page has no translation.

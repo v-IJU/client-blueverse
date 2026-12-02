@@ -23,7 +23,12 @@ class TicketAssigner
 {
     public static function pick(Integration $integration): ?int
     {
-        $target = $integration->setting('assign_to');
+        return self::forTarget($integration->setting('assign_to'));
+    }
+
+    /** Same rules for any source (mailbox setting, website chat setting…). */
+    public static function forTarget(mixed $target): ?int
+    {
         if ($target === null || $target === '') {
             return null;
         }

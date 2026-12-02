@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Blog\Models\Category;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Pages\Models\Page;
+use App\Modules\Tickets\Support\ChatWidget;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 
@@ -68,6 +69,8 @@ class SiteController extends Controller
                 'blog' => module_enabled('blog'),
                 'newsletter' => module_enabled('inbox'),
                 'contact_form' => module_enabled('inbox'),
+                // Website chat bubble: load {LaunchKit}/chat-widget.js when true (HEADLESS.md).
+                'chat_widget' => class_exists(ChatWidget::class) && ChatWidget::enabled(),
                 'customer_accounts' => module_enabled('customers') && (bool) setting('customer_accounts', true),
                 'customer_registration' => module_enabled('customers') && (bool) setting('customer_accounts', true) && (bool) setting('customer_registration', true),
             ],

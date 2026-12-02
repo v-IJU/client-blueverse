@@ -2,7 +2,13 @@
 <div class="p-4 border-bottom">
     <div class="d-flex flex-wrap justify-content-between gap-3">
         <div class="min-w-0">
-            <div class="small text-secondary mb-1">{{ $ticket->reference() }} · {{ $ticket->channel === 'email' ? 'Email' : 'Created by staff' }}@if ($ticket->integration) · via {{ $ticket->integration->account }}@endif</div>
+            <div class="small text-secondary mb-1">
+                {{ $ticket->reference() }} · <i class="bi {{ $ticket->channelIcon() }}"></i> {{ $ticket->channelLabel() }}@if ($ticket->integration) · via {{ $ticket->integration->account }}@endif
+                @if ($ticket->channel === 'chat')
+                    · <span data-visitor-status>@if ($ticket->visitorOnline())<span class="text-success"><i class="bi bi-circle-fill" style="font-size: .5rem"></i> Visitor is in the chat</span>@else Visitor left {{ $ticket->visitor_last_seen_at?->diffForHumans() }}@endif</span>
+                    @if ($ticket->page) · from <code>{{ $ticket->page }}</code>@endif
+                @endif
+            </div>
             <h2 class="h5 fw-bold mb-1">{{ $ticket->subject }}</h2>
             <div class="small text-secondary">
                 {{ $ticket->requester_name ?: 'Customer' }} · <a href="mailto:{{ $ticket->requester_email }}">{{ $ticket->requester_email }}</a>
@@ -32,54 +38,8 @@
     @endcan
 </div>
 
-<div class="p-4 flex-fill d-flex flex-column gap-3 bg-body-tertiary" style="max-height: 70vh; overflow-y: auto" data-scroll-bottom>
-    @foreach ($ticket->messages as $message)
-        @if ($message->type === 'event')
-            <div class="text-center small text-secondary"><i class="bi bi-arrow-left-right me-1"></i>{{ $message->body_text }} · {{ $message->created_at->diffForHumans() }}</div>
-            @continue
-        @endif
-        @php
-            $style = match ($message->type) {
-                'customer' => 'bg-body border',
-                'note' => 'border border-warning-subtle bg-warning-subtle',
-                'auto' => 'border border-dashed bg-body text-secondary',
-                default => 'border border-primary-subtle bg-primary-subtle',
-            };
-        @endphp
-        <div @class(['rounded-3 p-3', $style, 'ms-lg-5' => $message->type !== 'customer'])>
-            <div class="d-flex justify-content-between gap-2 small mb-2">
-                <span class="fw-semibold">
-                    @if ($message->type === 'note')<i class="bi bi-lock-fill text-warning me-1" title="Internal note"></i>@endif
-                    {{ $message->authorName() }}
-                    @if ($message->type === 'customer' && $message->from_name)<span class="fw-normal text-secondary">&lt;{{ $message->from_email }}&gt;</span>@endif
-                    @if ($message->type === 'note')<span class="fw-normal text-secondary"> · internal note</span>@endif
-                </span>
-                <span class="text-secondary text-nowrap" title="{{ $message->created_at->format('d M Y, H:i') }}">{{ $message->created_at->diffForHumans() }}</span>
-            </div>
-            @if ($message->cc)<div class="small text-secondary mb-2">Cc: {{ implode(', ', $message->cc) }}</div>@endif
-            <div class="ticket-body text-break" style="line-height: 1.65">{!! $message->body_html !!}</div>
-            @if ($message->quoted_html)
-                <details class="mt-2"><summary class="small text-secondary">Show earlier message</summary><div class="ticket-body text-secondary border-start ps-3 mt-2 small">{!! $message->quoted_html !!}</div></details>
-            @endif
-            @if ($message->attachments->isNotEmpty())
-                <div class="d-flex flex-wrap gap-2 mt-3">
-                    @foreach ($message->attachments as $file)
-                        @continue($file->content_id && str_contains((string) $message->body_html, route('admin.tickets.attachment', $file)))
-                        <a href="{{ route('admin.tickets.attachment', $file) }}" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener"><i class="bi {{ $file->isImage() ? 'bi-image' : 'bi-paperclip' }} me-1"></i>{{ \Illuminate\Support\Str::limit($file->name, 40) }} <span class="text-secondary">({{ $file->humanSize() }})</span></a>
-                    @endforeach
-                </div>
-            @endif
-            @if ($message->isEmailed())
-                <div class="small mt-2">
-                    @if ($message->delivery_status === 'sent')<span class="text-success"><i class="bi bi-check2-all"></i> Sent {{ $message->sent_at?->diffForHumans() }}</span>
-                    @elseif ($message->delivery_status === 'failed')
-                        <span class="text-danger"><i class="bi bi-exclamation-triangle"></i> Not sent: {{ \Illuminate\Support\Str::limit((string) $message->delivery_error, 160) }}</span>
-                        @can('tickets.reply')<form method="POST" action="{{ route('admin.tickets.retry', [$ticket, $message]) }}" class="d-inline">@csrf<button class="btn btn-link btn-sm p-0 ms-2">Try again</button></form>@endcan
-                    @else<span class="text-secondary"><i class="bi bi-clock"></i> Sending…</span>@endif
-                </div>
-            @endif
-        </div>
-    @endforeach
+<div class="p-4 flex-fill d-flex flex-column gap-3 bg-body-tertiary" style="max-height: 70vh; overflow-y: auto" data-scroll-bottom @if ($ticket->channel === 'chat') data-live-thread="{{ route('admin.tickets.thread', $ticket) }}" @endif>
+    @include('tickets::admin._messages')
 </div>
 
 @can('tickets.reply')
@@ -92,7 +52,11 @@
             <div class="tab-pane fade show active" id="replyPane" role="tabpanel">
                 <form method="POST" action="{{ route('admin.tickets.reply', [$ticket] + request()->only('tab', 'q')) }}" enctype="multipart/form-data" class="d-flex flex-column gap-2">
                     @csrf
-                    <div class="small text-secondary">To {{ $ticket->requester_email }} from {{ $ticket->integration?->account ?? config('mail.from.address') }}@if (! $ticket->integration) <span class="text-warning">(no mailbox: sent with the site's normal email)</span>@endif</div>
+                    @if ($ticket->channel === 'chat')
+                        <div class="small text-secondary">Shows in the visitor's chat window while they're there @if (\App\Modules\Tickets\Support\ChatWidget::emailWhenAway())(otherwise emailed to {{ $ticket->requester_email }}) @endif</div>
+                    @else
+                        <div class="small text-secondary">To {{ $ticket->requester_email }} from {{ $ticket->integration?->account ?? config('mail.from.address') }}@if (! $ticket->integration) <span class="text-warning">(no mailbox: sent with the site's normal email)</span>@endif</div>
+                    @endif
                     <x-admin.form.editor name="body" required />
                     <div class="row g-2 align-items-end">
                         <div class="col-md-5"><input name="cc" class="form-control form-control-sm" placeholder="Cc (optional, comma separated)" value="{{ old('cc') }}"></div>

@@ -92,6 +92,10 @@
         </div>
     @endcan
 
+    @if (module_enabled('tickets') && view()->exists('tickets::admin._chat_widget_card'))
+        @include('tickets::admin._chat_widget_card')
+    @endif
+
     {{-- Connected accounts --}}
     <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">Connected</h2>
     @php $all = $integrations->flatten(); @endphp

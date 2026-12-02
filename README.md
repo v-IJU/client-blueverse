@@ -394,6 +394,7 @@ Full guide for app developers (sign-in flow, errors, pagination, React Native ex
     - **Gmail / Outlook one-click** works with an app registered by the client (A), by you (B), or through the Dhina **Connect Hub** (C). System › Integrations › "How to set up" has the steps and this site's redirect URLs.
   - Turn the Gmail / Outlook cards on or off in Settings › Integrations.
   - Ticket agents: a role with `tickets.view/reply/manage`. Mailboxes can share new tickets between a role (fewest open tickets first). Agents reassign, and history lines show who did what.
+  - **Website chat**: a chat bubble on the website (and on separate Next.js sites with one script tag). Chats become tickets; replies show live in the chat, or are emailed when the visitor has left.
   - See [INTEGRATIONS.md](INTEGRATIONS.md).
 - **Headless** (website built separately in Next.js / React): public Content API `/api/v1/content/…` (pages with resolved blocks, blog, menus, settings, forms), CORS, revalidation webhook, frontend email links, Settings → Headless redirect. Module endpoints live in `Routes/content.php`; models opt in with `TouchesContent` + `toContent()`. See [HEADLESS.md](HEADLESS.md). Frontend starter: [dhina-tech-launchkit-next](https://github.com/v-IJU/dhina-tech-launchkit-next).
 

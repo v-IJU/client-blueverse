@@ -24,10 +24,11 @@ class TicketMailer
 {
     /**
      * Save a staff reply (or an automatic one) on the ticket and queue the email.
+     * $chatOnly: website chat and the visitor is online → delivered in the chat window, not emailed.
      *
      * @param  list<string>  $cc
      */
-    public static function queueReply(Ticket $ticket, string $html, ?User $agent, array $cc = [], string $type = 'reply'): TicketMessage
+    public static function queueReply(Ticket $ticket, string $html, ?User $agent, array $cc = [], string $type = 'reply', bool $chatOnly = false): TicketMessage
     {
         $thread = $ticket->messages()->whereNotNull('message_id')->get(['type', 'message_id', 'external_thread_id']);
         $lastCustomer = $thread->where('type', 'customer')->last();
@@ -47,10 +48,13 @@ class TicketMailer
             'references' => $thread->pluck('message_id')->take(-20)->implode(' ') ?: null,
             'integration_id' => $ticket->integration_id,
             'external_thread_id' => $thread->whereNotNull('external_thread_id')->last()?->external_thread_id,
-            'delivery_status' => 'queued',
+            // Website chat with the visitor still there: shown in their chat window, no email.
+            'delivery_status' => $chatOnly ? 'chat' : 'queued',
         ]);
 
-        SendTicketMessage::dispatch($message->id)->afterCommit();
+        if (! $chatOnly) {
+            SendTicketMessage::dispatch($message->id)->afterCommit();
+        }
 
         return $message;
     }

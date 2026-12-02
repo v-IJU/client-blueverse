@@ -11,10 +11,12 @@ use App\Modules\Tickets\Jobs\SendTicketMessage;
 use App\Modules\Tickets\Models\Ticket;
 use App\Modules\Tickets\Models\TicketAttachment;
 use App\Modules\Tickets\Models\TicketMessage;
+use App\Modules\Tickets\Support\ChatWidget;
 use App\Modules\Tickets\Support\EmailBody;
 use App\Modules\Tickets\Support\TicketFiles;
 use App\Modules\Tickets\Support\TicketMailer;
 use App\Notifications\AdminAlert;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -31,7 +33,7 @@ class TicketController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('permission:tickets.view', only: ['index', 'show', 'attachment']),
+            new Middleware('permission:tickets.view', only: ['index', 'show', 'attachment', 'thread']),
             new Middleware('permission:tickets.reply', only: ['reply', 'note', 'retry']),
             new Middleware('permission:tickets.manage', only: ['create', 'store', 'update']),
             new Middleware('permission:tickets.delete', only: ['destroy']),
@@ -73,7 +75,9 @@ class TicketController extends Controller implements HasMiddleware
 
         $takesIt = $ticket->assigned_to === null;
         DB::transaction(function () use ($request, $ticket, $html, $cc, $data) {
-            $message = TicketMailer::queueReply($ticket, $html.TicketMailer::signature($request->user()), $request->user(), $cc);
+            // Website chat: in the chat window while the visitor is there; email when they've left (setting).
+            $chatOnly = $ticket->channel === 'chat' && ($ticket->visitorOnline() || ! ChatWidget::emailWhenAway());
+            $message = TicketMailer::queueReply($ticket, $html.($chatOnly ? '' : TicketMailer::signature($request->user())), $request->user(), $cc, 'reply', $chatOnly);
             foreach ($request->file('attachments', []) as $file) {
                 $message->attachments()->create([
                     'path' => TicketFiles::store($file), 'name' => $file->getClientOriginalName(),
@@ -95,7 +99,25 @@ class TicketController extends Controller implements HasMiddleware
             $ticket->logEvent($request->user(), "{$request->user()->name} replied first and took this ticket");
         }
 
-        return redirect()->route('admin.tickets.show', [$ticket] + $request->only('tab', 'q'))->with('success', 'Reply sent to '.$ticket->requester_email.'.');
+        $where = $ticket->channel === 'chat' && $ticket->messages()->reorder('id', 'desc')->where('type', 'reply')->value('delivery_status') === 'chat' ? 'in the chat' : 'to '.$ticket->requester_email;
+
+        return redirect()->route('admin.tickets.show', [$ticket] + $request->only('tab', 'q'))->with('success', 'Reply sent '.$where.'.');
+    }
+
+    /** Live refresh of the conversation (website chats): the open ticket page asks every few seconds. */
+    public function thread(Ticket $ticket): JsonResponse
+    {
+        $ticket->load(['messages.user', 'messages.attachments']);
+        $key = $ticket->messages->max('id').'-'.$ticket->messages->max('updated_at').'-'.($ticket->visitorOnline() ? 1 : 0);
+        if ($ticket->is_unread) {
+            $ticket->forceFill(['is_unread' => false])->saveQuietly();
+        }
+
+        return response()->json([
+            'key' => $key,
+            'html' => view('tickets::admin._messages', ['ticket' => $ticket])->render(),
+            'online' => $ticket->visitorOnline(),
+        ]);
     }
 
     /** Internal note: only staff see it, never emailed. */

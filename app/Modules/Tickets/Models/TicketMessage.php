@@ -37,6 +37,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $delivery_status
  * @property string|null $delivery_error
  * @property Carbon|null $sent_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class TicketMessage extends Model
 {

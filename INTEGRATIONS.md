@@ -242,6 +242,48 @@ ticket takes it.
 
 ---
 
+## 3.2 Website chat
+
+A chat bubble on the website; every chat becomes a ticket (channel "Website chat"). There's nothing to connect and nothing to approve.
+
+**Switch it on:** System › Integrations › **Website chat** › Set up:
+- **Show the chat bubble**, plus the title, colour and greeting.
+- **New chats go to**: nobody, one person, or shared between a role (same rules as mailboxes).
+- **Send emails from**: pick a connected mailbox, so the visitor's email replies come back into the same
+  ticket. Empty = the site's normal email (`MAIL_*`).
+- **Email our replies when the visitor has left**: on by default.
+
+**How it works**
+- **Visitor:** clicks the bubble, enters name, email and message. A ticket is created and the agent is
+  notified. The conversation stays in their browser, so it's still there after a reload or days later,
+  and they can keep writing for as long as the ticket is **Open** or **Waiting on customer**.
+- **When the chat ends:** an agent marks the ticket **Resolved** or **Closed** (e.g. "Send and resolve"). The
+  visitor sees "This conversation has ended" and a **Start a new chat** button, with name and email already
+  filled in. Their next question becomes a **new ticket**, so old and new questions never mix; the
+  old ticket shows under "Other tickets from …". The **+ New chat** button in the widget header does the
+  same at any time.
+- **Agent:** the ticket shows "Website chat", **Live** / "Visitor is in the chat", and the page it started on.
+  The conversation refreshes by itself every 5 s, so new visitor messages appear while you type.
+- **Agent reply:**
+  - while the visitor is there, it appears in their chat window within a few seconds (marked "Shown in the chat")
+  - after they've left (no activity for 2 min), it's **emailed**, if that setting is on
+- Internal notes and history lines are never shown to the visitor.
+
+**Separate website (Next.js…):** add
+`<script src="https://your-launchkit-domain/chat-widget.js" defer></script>` (the Next.js starter does
+this automatically when `features.chat_widget` is true) and put that site in `CORS_ALLOWED_ORIGINS`.
+
+**Safety**
+- The visitor gets a random token, kept in their browser; only its hash is stored.
+- Starting a chat is limited to 5 a minute per visitor (with a honeypot), sending to 30 a minute.
+- Everything shown in the widget is plain text, and the widget's styles are isolated (shadow DOM).
+- The message endpoints are never cached.
+
+API: `GET /api/v1/content/chat/config`, `POST …/chat/start`, `GET|POST …/chat/messages`
+(header `X-Chat-Token`; `ended: true` / 409 once the ticket is resolved or closed). See `/docs` › "Content · Chat".
+
+---
+
 ## 4. How emails become tickets
 
 ```

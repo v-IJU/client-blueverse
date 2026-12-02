@@ -25,7 +25,8 @@ class ContentApi
 
         $response = $next($request);
 
-        if ($request->isMethod('GET') && $response->getStatusCode() === 200) {
+        // Live endpoints (website chat) opt out with "no-store"; everything else may be cached briefly.
+        if ($request->isMethod('GET') && $response->getStatusCode() === 200 && ! str_contains((string) $response->headers->get('Cache-Control'), 'no-store')) {
             $response->headers->set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
             $response->headers->set('Vary', 'Accept-Language');
             $response->headers->set('Content-Language', App::getLocale());

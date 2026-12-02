@@ -123,3 +123,31 @@ document.querySelectorAll('form[data-auto-submit]').forEach((form) => {
 
 // [data-scroll-bottom]: long conversations open at the newest message.
 document.querySelectorAll('[data-scroll-bottom]').forEach((el) => { el.scrollTop = el.scrollHeight; });
+
+// [data-live-thread="url"]: website-chat tickets refresh their conversation every 5 s (new visitor
+// messages appear without reloading, so a half-written reply is never lost).
+document.querySelectorAll('[data-live-thread]').forEach((thread) => {
+    let key = null;
+    const status = document.querySelector('[data-visitor-status]');
+    const tick = async () => {
+        if (document.hidden) return;
+        try {
+            const res = await fetch(thread.dataset.liveThread, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (key !== null && data.key !== key) {
+                const nearBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 120;
+                thread.innerHTML = data.html;
+                if (nearBottom) thread.scrollTop = thread.scrollHeight;
+            }
+            key = data.key;
+            if (status) {
+                status.innerHTML = data.online
+                    ? '<span class="text-success"><i class="bi bi-circle-fill" style="font-size: .5rem"></i> Visitor is in the chat</span>'
+                    : 'Visitor has left the chat';
+            }
+        } catch (e) { /* offline: next tick */ }
+    };
+    tick();
+    setInterval(tick, 5000);
+});

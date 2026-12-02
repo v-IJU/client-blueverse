@@ -19,6 +19,9 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property string $priority
  * @property string $channel
+ * @property string|null $chat_token
+ * @property Carbon|null $visitor_last_seen_at
+ * @property string|null $page
  * @property int|null $integration_id
  * @property string|null $requester_name
  * @property string $requester_email
@@ -34,8 +37,10 @@ class Ticket extends Model
 
     public const PRIORITIES = ['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'];
 
+    protected $hidden = ['chat_token'];
+
     protected $fillable = [
-        'subject', 'status', 'priority', 'channel', 'integration_id', 'requester_name', 'requester_email', 'requester_phone',
+        'subject', 'status', 'priority', 'channel', 'chat_token', 'visitor_last_seen_at', 'page', 'integration_id', 'requester_name', 'requester_email', 'requester_phone',
         'assigned_to', 'created_by', 'is_unread', 'first_response_at', 'last_customer_reply_at', 'last_agent_reply_at', 'resolved_at', 'last_activity_at',
     ];
 
@@ -48,6 +53,7 @@ class Ticket extends Model
             'last_agent_reply_at' => 'datetime',
             'resolved_at' => 'datetime',
             'last_activity_at' => 'datetime',
+            'visitor_last_seen_at' => 'datetime',
         ];
     }
 
@@ -79,6 +85,34 @@ class Ticket extends Model
     public function reference(): string
     {
         return TicketSettings::prefix().'-'.str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Website chat: "Live" = the chat is still going (open / waiting) AND the visitor's chat window
+     * checked for messages in the last 2 minutes (it checks every 4 s when open, 30 s when closed).
+     * A resolved / closed chat has ended for the visitor, so it is never live.
+     */
+    public function visitorOnline(): bool
+    {
+        return $this->channel === 'chat' && $this->isOpen() && $this->visitor_last_seen_at?->isAfter(now()->subMinutes(2)) === true;
+    }
+
+    public function channelLabel(): string
+    {
+        return match ($this->channel) {
+            'email' => 'Email',
+            'chat' => 'Website chat',
+            default => 'Created by staff',
+        };
+    }
+
+    public function channelIcon(): string
+    {
+        return match ($this->channel) {
+            'email' => 'bi-envelope',
+            'chat' => 'bi-chat-dots',
+            default => 'bi-telephone',
+        };
     }
 
     public function isOpen(): bool
