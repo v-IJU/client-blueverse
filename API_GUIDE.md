@@ -23,6 +23,8 @@ Typical apps:
 
 **E-commerce customers, patients, students and other end users are not staff.** They have their own accounts (`customers` table) and their own API under **`/api/v1/shop`**. See [section 9](#9-customer-app-api-apiv1shop).
 
+**A public website built separately** (Next.js / React on another domain) reads pages, blog, menus and settings from the public **Content API `/api/v1/content`**: no token, read-only, cached. See [HEADLESS.md](HEADLESS.md).
+
 ---
 
 ## 2. Every request

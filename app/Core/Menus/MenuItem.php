@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Menus;
 
+use App\Core\Headless\TouchesContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -29,6 +30,8 @@ use Illuminate\Support\Facades\Route;
  */
 class MenuItem extends Model
 {
+    use TouchesContent;
+
     protected $fillable = [
         'location', 'key', 'module', 'parent_id', 'group', 'label', 'icon',
         'route', 'url', 'permission', 'sort_order', 'is_active', 'new_tab', 'translations',
@@ -68,5 +71,11 @@ class MenuItem extends Model
         $locale ??= app()->getLocale();
 
         return (string) (($this->translations[$locale] ?? null) ?: $this->label);
+    }
+
+    /** Admin sidebar entries don't affect the website. @return list<string> */
+    public function contentTags(): array
+    {
+        return $this->location === 'admin' ? [] : ['menus'];
     }
 }

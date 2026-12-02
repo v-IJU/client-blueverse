@@ -162,6 +162,16 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute((int) setting('api_rate_limit', 60))
             ->by($request->user() ? class_basename($request->user()).':'.$request->user()->getAuthIdentifier() : $request->ip()));
         RateLimiter::for('api-token', fn (Request $request) => Limit::perMinute(5)->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
+
+        // Content API: 120/min per visitor. The frontend's SERVER (Next.js) renders every visitor's page
+        // from one IP, so it sends X-Frontend-Key = FRONTEND_REVALIDATE_SECRET and isn't limited.
+        RateLimiter::for('content', function (Request $request) {
+            $secret = (string) config('starter.headless.revalidate_secret');
+
+            return $secret !== '' && hash_equals($secret, (string) $request->header('X-Frontend-Key'))
+                ? Limit::none()
+                : Limit::perMinute(120)->by($request->ip());
+        });
     }
 
     private function registerAuthListeners(): void

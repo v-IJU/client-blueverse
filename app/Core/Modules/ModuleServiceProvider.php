@@ -15,6 +15,7 @@ use Illuminate\Support\ServiceProvider;
  *    (more versions: config('starter.api_versions'), e.g. Routes/api_v2.php -> /api/v2/...)
  *  - Routes/shop.php       -> /api/v1/shop/..., names "api.shop.*", customer token required
  *  - Routes/shop_guest.php -> /api/v1/shop/..., public customer endpoints (register, sign in)
+ *  - Routes/content.php    -> /api/v1/content/..., public read-only website content (HEADLESS.md)
  *  Every group also gets "module:{slug}": 404 when the module can't be used in this
  *  context (switched off, or not in the tenant's plan in SaaS mode).
  *  - Views/            -> view namespace = module slug, e.g. view('blog::admin.index')
@@ -78,6 +79,14 @@ class ModuleServiceProvider extends ServiceProvider
                             ->name($version === 'v1' ? 'api.' : "api.{$version}.")
                             ->group($file);
                     }
+                }
+            }
+
+            // Public Content API for a separate frontend (HEADLESS.md): Routes/content.php →
+            // /api/v1/content/..., names "api.content.*", no token (middleware group "api.content").
+            foreach ($manager->enabled() as $module) {
+                if (is_file($file = $module->file('Routes/content.php'))) {
+                    Route::middleware(['api.content', "module:{$module->slug}"])->prefix('api/v1/content')->name('api.content.')->group($file);
                 }
             }
 

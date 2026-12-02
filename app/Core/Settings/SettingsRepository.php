@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Settings;
 
+use App\Core\Headless\ContentChanges;
 use App\Core\Tenancy\Tenancy;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
@@ -79,6 +80,8 @@ class SettingsRepository
         }
 
         $this->flush();
+        // Site name, logo, contact details, SEO… are part of the public Content API.
+        ContentChanges::touch(['site']);
     }
 
     public function flush(): void

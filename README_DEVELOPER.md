@@ -2510,3 +2510,24 @@ Two browsers (or Chrome + an incognito window), two users: Super admin and an Ed
 
 Automated tests: `tests/Feature/ChatTest.php` (11) and `SaasTest::test_team_chat_inside_a_tenant`.
 
+
+## 34. Headless: Content API for a separate frontend
+
+Full guide with Next.js code: **HEADLESS.md**. How it's built:
+
+| Piece | File |
+|---|---|
+| Public routes per module | `app/Modules/<Module>/Routes/content.php` → `/api/v1/content/…`, middleware group `api.content` (CORS, `?lang=`, Cache-Control, `throttle:content`) |
+| Site / menus / sitemap | `app/Http/Controllers/Api/Content/SiteController.php`, `routes/api.php` |
+| Public shape of a record | `toContent()` on each model (Page, Post, Category, Slider, Service, Testimonial, Faq) |
+| Page blocks with their data | `app/Modules/Pages/Support/ContentBlocks.php` (features → services, faq → FAQs, stats → items…) |
+| Response cache | `app/Core/Headless/ContentCache.php`: `remember($key, fn)`; one version number, bumped on any change |
+| Change tracking | `TouchesContent` trait → `contentTags()` → `ContentChanges::touch()` (also called by `SettingsRepository::set()`) |
+| Tell the frontend | `RevalidateFrontend` job: POST `{tags}` to `FRONTEND_REVALIDATE_URL`, 5 s debounce, 3 tries |
+| Forms | `app/Modules/Inbox/Support/InboxForms.php`, shared by the website form and `POST /content/contact` |
+| Emails → frontend | `frontend_url('/reset-password', [...]) ?? route(...)` in the customer notifications |
+| Redirect switch | `HeadlessRedirect` middleware (website group), Settings → Headless |
+| CORS | `config/cors.php` (`CORS_ALLOWED_ORIGINS`, else `FRONTEND_URL`) |
+
+Rules: never return a model directly (always `toContent()`, so new columns don't leak); only
+published / active rows; image fields through `absolute_url()`. Tests: `tests/Feature/HeadlessContentApiTest.php`.

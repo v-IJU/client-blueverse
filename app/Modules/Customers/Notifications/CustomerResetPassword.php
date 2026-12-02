@@ -29,7 +29,9 @@ class CustomerResetPassword extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $url = route('customer.password.reset', ['token' => $this->token, 'email' => $notifiable->getEmailForPasswordReset()]);
+        $query = ['token' => $this->token, 'email' => $notifiable->getEmailForPasswordReset()];
+        // Separate frontend (FRONTEND_URL set): its /reset-password page posts to /api/v1/shop/auth/reset-password.
+        $url = frontend_url('/reset-password', $query) ?? route('customer.password.reset', $query);
         $site = setting('site_name', config('app.name'));
 
         if ($this->newAccount) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Services\Models;
 
+use App\Core\Headless\TouchesContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
@@ -11,7 +12,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Service extends Model
 {
-    use LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes, TouchesContent;
 
     protected $table = 'services';
 
@@ -40,5 +41,17 @@ class Service extends Model
             ->logFillable()
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
+    }
+
+    /** @return list<string> */
+    public function contentTags(): array
+    {
+        return ['services'];
+    }
+
+    /** @return array<string, mixed> */
+    public function toContent(): array
+    {
+        return ['id' => $this->id, 'title' => $this->title, 'icon' => $this->icon, 'summary' => $this->summary];
     }
 }

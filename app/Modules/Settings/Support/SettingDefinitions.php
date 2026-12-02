@@ -172,6 +172,12 @@ class SettingDefinitions
                     'chat_retention_days' => ['type' => 'number', 'label' => 'Delete messages after (days)', 'rules' => ['nullable', 'integer', 'min:0', 'max:3650'], 'default' => 0, 'hint' => '0 = keep forever. Older messages and their files are removed every night.'],
                 ],
             ],
+            'headless' => [
+                'label' => 'Headless', 'icon' => 'bi-diagram-3', 'description' => 'Using a separate website (React / Next.js on another domain) with this app as the CMS and API. Set FRONTEND_URL, FRONTEND_REVALIDATE_URL and FRONTEND_REVALIDATE_SECRET in .env first. Content API: /api/v1/content/… (see HEADLESS.md and API docs).',
+                'fields' => [
+                    'headless_redirect' => ['type' => 'toggle', 'label' => 'Send website visitors to the frontend', 'rules' => ['boolean'], 'default' => false, 'span' => true, 'hint' => 'Pages on this domain redirect (301) to the same path on FRONTEND_URL, and robots.txt blocks indexing here. Admin panel, API and signed-in staff are not affected. Needs FRONTEND_URL.'],
+                ],
+            ],
             'billing' => [
                 'module' => 'saas',
                 'label' => 'Billing', 'icon' => 'bi-receipt', 'description' => 'SaaS mode: your invoices to tenants and the payment gateways. Gateway keys live in .env (RAZORPAY_*, STRIPE_*), see SAAS.md.',

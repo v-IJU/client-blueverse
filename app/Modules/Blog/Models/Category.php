@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Blog\Models;
 
+use App\Core\Headless\TouchesContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\LogOptions;
@@ -20,7 +21,7 @@ use Spatie\Sluggable\SlugOptions;
  */
 class Category extends Model
 {
-    use HasSlug, LogsActivity;
+    use HasSlug, LogsActivity, TouchesContent;
 
     protected $fillable = ['name', 'slug', 'description', 'is_active'];
 
@@ -50,5 +51,17 @@ class Category extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->useLogName('blog')->logFillable()->logOnlyDirty()->dontSubmitEmptyLogs();
+    }
+
+    /** @return list<string> */
+    public function contentTags(): array
+    {
+        return ['blog', 'category:'.$this->slug];
+    }
+
+    /** @return array<string, mixed> */
+    public function toContent(): array
+    {
+        return ['id' => $this->id, 'name' => $this->name, 'slug' => $this->slug, 'description' => $this->description, 'path' => '/blog/category/'.$this->slug];
     }
 }

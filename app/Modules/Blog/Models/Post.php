@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Blog\Models;
 
+use App\Core\Headless\TouchesContent;
 use App\Core\Localization\HasTranslations;
+use App\Core\Localization\Locales;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -31,7 +33,7 @@ use Spatie\Sluggable\SlugOptions;
  */
 class Post extends Model
 {
-    use HasSlug, HasTranslations, LogsActivity, SoftDeletes;
+    use HasSlug, HasTranslations, LogsActivity, SoftDeletes, TouchesContent;
 
     public const STATUSES = ['draft' => 'Draft', 'published' => 'Published', 'scheduled' => 'Scheduled'];
 
@@ -113,5 +115,46 @@ class Post extends Model
         return LogOptions::defaults()->useLogName('blog')
             ->logOnly(['title', 'slug', 'status', 'published_at', 'category_id', 'is_featured'])
             ->logOnlyDirty()->dontSubmitEmptyLogs();
+    }
+
+    /** @return list<string> */
+    public function contentTags(): array
+    {
+        return ['blog', 'post:'.$this->originalRecord()->slug];
+    }
+
+    /**
+     * Public shape for the Content API. $full = with the article body (detail page), otherwise a card.
+     * Call on ->localized() so the visitor's language is used. Needs "category" and "author" loaded.
+     *
+     * @return array<string, mixed>
+     */
+    public function toContent(bool $full = false): array
+    {
+        $slug = $this->originalRecord()->slug;   // translations share the original's URL
+        $category = $this->getRelationValue('category');
+        $author = $this->getRelationValue('author');
+
+        return array_filter([
+            'id' => $this->originalRecord()->id,
+            'title' => $this->title,
+            'slug' => $slug,
+            'path' => '/blog/'.$slug,
+            'excerpt' => $this->summary(),
+            'content' => $full ? $this->content : null,
+            'image' => absolute_url($this->featured_image),
+            'category' => $category instanceof Category ? $category->toContent() : null,
+            'author' => $author instanceof User ? $author->name : null,
+            'published_at' => $this->published_at?->toIso8601String(),
+            'reading_minutes' => $this->readingMinutes(),
+            'tags' => array_values((array) $this->tags),
+            'is_featured' => (bool) $this->is_featured,
+            'locale' => $this->locale ?? Locales::default(),
+            'seo' => $full ? [
+                'title' => $this->meta_title ?: $this->title,
+                'description' => $this->meta_description ?: $this->summary(),
+                'image' => absolute_url($this->featured_image),
+            ] : null,
+        ], fn ($value, $key) => $value !== null || in_array($key, ['image', 'category', 'author', 'published_at'], true), ARRAY_FILTER_USE_BOTH);
     }
 }

@@ -32,7 +32,7 @@ class CustomerWelcome extends Notification implements ShouldQueue
             ->subject("Welcome to {$site}")
             ->greeting("Hello {$notifiable->name},")
             ->line("Thanks for creating an account with {$site}.")
-            ->action('Go to my account', route('customer.account'))
+            ->action('Go to my account', frontend_url('/account') ?? route('customer.account'))
             ->line('You can update your details, saved addresses and security settings there at any time.');
     }
 }

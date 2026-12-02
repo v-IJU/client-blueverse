@@ -10,6 +10,17 @@ return [
     |   Redis + Horizon:  IMPORT_QUEUE_CONNECTION=redis-imports (config/queue.php, retry_after 3700;
     |                     Horizon runs it with the "imports" supervisor in config/horizon.php).
     */
+    /*
+    | Headless: a separate frontend (Next.js, React, a mobile app…) shows the website and reads the
+    | public Content API (/api/v1/content/…). HEADLESS.md explains the whole setup.
+    */
+    'headless' => [
+        'frontend_url' => rtrim((string) env('FRONTEND_URL', ''), '/'),                  // https://www.client.com
+        'revalidate_url' => env('FRONTEND_REVALIDATE_URL'),                               // https://www.client.com/api/revalidate
+        'revalidate_secret' => env('FRONTEND_REVALIDATE_SECRET'),                         // shared with the frontend
+        'cache_seconds' => (int) env('CONTENT_API_CACHE', 300),                           // server-side cache per response
+    ],
+
     // Staging behind a browser password: "user:password". Empty = off (production). App\Http\Middleware\StagingLock
     'staging_basic_auth' => env('STAGING_BASIC_AUTH', ''),
 

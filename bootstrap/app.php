@@ -2,11 +2,13 @@
 
 use App\Core\Monitoring\ErrorRecorder;
 use App\Http\Middleware\ApiAccess;
+use App\Http\Middleware\ContentApi;
 use App\Http\Middleware\EnforceTwoFactor;
 use App\Http\Middleware\EnsureModuleAvailable;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\ForcePasswordChange;
+use App\Http\Middleware\HeadlessRedirect;
 use App\Http\Middleware\IdentifyTenant;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetWebsiteLocale;
@@ -78,9 +80,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Customer (shop) API, module Routes/shop.php and Routes/shop_guest.php files.
         $middleware->group('api.customer', ['api', 'customer.enabled', 'auth:sanctum', 'customer.api', 'throttle:api']);
         $middleware->group('api.customer.guest', ['api', 'customer.enabled', 'throttle:api-token']);
+        // Public website content for a separate frontend (HEADLESS.md): no token, read-only, cached.
+        $middleware->group('api.content', ['api', ContentApi::class, 'throttle:content']);
 
         // Public website routes (module Routes/web.php files).
-        $middleware->group('website', [SetWebsiteLocale::class, WebsiteMaintenance::class]);
+        $middleware->group('website', [HeadlessRedirect::class, SetWebsiteLocale::class, WebsiteMaintenance::class]);
 
         // Signed-out visitors go to the right sign-in page: customers to /account/login, staff to the admin login.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->routeIs('customer.*') ? route('customer.login') : route('login'));

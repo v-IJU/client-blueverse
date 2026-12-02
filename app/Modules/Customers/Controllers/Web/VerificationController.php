@@ -51,6 +51,11 @@ class VerificationController extends Controller
 
         $message = __('Thanks! Your email address is confirmed.');
 
+        // Separate frontend: the signed link stays on this app (it checks the signature), then goes back there.
+        if ($frontend = frontend_url('/account', ['verified' => 1])) {
+            return redirect()->away($frontend);
+        }
+
         return Auth::guard('customer')->id() === $customer->id
             ? redirect()->route('customer.account')->with('success', $message)
             : redirect()->route('customer.login')->with('status', $message);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Testimonials\Models;
 
+use App\Core\Headless\TouchesContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
@@ -12,7 +13,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Testimonial extends Model
 {
-    use LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes, TouchesContent;
 
     /** @var array<int, string> Uploaded files removed from storage when a row is deleted forever */
     public const UPLOADS = ['photo'];
@@ -57,5 +58,24 @@ class Testimonial extends Model
             ->logFillable()
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
+    }
+
+    /** @return list<string> */
+    public function contentTags(): array
+    {
+        return ['testimonials'];
+    }
+
+    /** @return array<string, mixed> */
+    public function toContent(): array
+    {
+        return [
+            'id' => $this->id,
+            'client_name' => $this->client_name,
+            'company' => $this->company,
+            'rating' => $this->rating,
+            'quote' => $this->quote,
+            'photo' => $this->photo ? absolute_url(Storage::disk('uploads')->url($this->photo)) : null,
+        ];
     }
 }

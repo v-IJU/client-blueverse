@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Pages\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\HeadlessRedirect;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Pages\Models\Page;
 use Illuminate\Http\Response;
@@ -21,7 +22,8 @@ class SeoController extends Controller
 
     public function robots(): Response
     {
-        $lines = setting('allow_indexing', true) && app()->isProduction()
+        // Headless: the frontend's domain is the one Google should index, never this API domain.
+        $lines = setting('allow_indexing', true) && app()->isProduction() && ! HeadlessRedirect::active()
             ? ['User-agent: *', 'Disallow: /'.config('starter.admin_path').'/', 'Allow: /', '', 'Sitemap: '.url('/sitemap.xml')]
             : ['User-agent: *', 'Disallow: /'];
 

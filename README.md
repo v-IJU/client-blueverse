@@ -25,6 +25,7 @@ No Filament, Livewire or Nova: controllers, Blade views and form requests you ca
 | How the code works and how to change it (deep dive) | [README_DEVELOPER.md](README_DEVELOPER.md) |
 | Full command reference with all options | [README_PROJECT_CMD.md](README_PROJECT_CMD.md) |
 | Build a mobile app / frontend against the API | [API_GUIDE.md](API_GUIDE.md) + `/docs/api` |
+| Separate React / Next.js website using LaunchKit as CMS (headless) | [HEADLESS.md](HEADLESS.md) + frontend starter [dhina-tech-launchkit-next](https://github.com/v-IJU/dhina-tech-launchkit-next) |
 | Connect AI clients (MCP), the AI assistant, add AI tools | [AI.md](AI.md) |
 | How SaaS mode works (DNS, SSL, gateways, convert) | [SAAS.md](SAAS.md) |
 | Put it on a server | [DEPLOY.md](DEPLOY.md) |
@@ -386,6 +387,7 @@ Full guide for app developers (sign-in flow, errors, pagination, React Native ex
 - **Queues**: Redis + Horizon (`/admin/horizon`). Mails, notifications, image conversions and backups are queued; restart Horizon after changing job code.
 - **Scheduler**: `routes/console.php` (`art schedule:list`). Runs in the `scheduler` container.
 - **Errors**: Admin → System → Monitoring → Error log (with alerts), Failed jobs, Log files.
+- **Headless** (website built separately in Next.js / React): public Content API `/api/v1/content/…` (pages with resolved blocks, blog, menus, settings, forms), CORS, revalidation webhook, frontend email links, Settings → Headless redirect. Module endpoints live in `Routes/content.php`; models opt in with `TouchesContent` + `toContent()`. See [HEADLESS.md](HEADLESS.md). Frontend starter: [dhina-tech-launchkit-next](https://github.com/v-IJU/dhina-tech-launchkit-next).
 
 ### AI & MCP
 

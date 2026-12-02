@@ -51,3 +51,36 @@ if (! function_exists('avatar_color')) {
         return $colors[abs(crc32((string) $name)) % count($colors)];
     }
 }
+
+if (! function_exists('frontend_url')) {
+    /**
+     * A URL on the separate frontend (FRONTEND_URL), or null when there is none.
+     *   frontend_url('/reset-password', ['token' => …])  →  https://www.client.com/reset-password?token=…
+     *
+     * @param  array<string, mixed>  $query
+     */
+    function frontend_url(string $path = '/', array $query = []): ?string
+    {
+        $base = (string) config('starter.headless.frontend_url');
+        if ($base === '') {
+            return null;
+        }
+
+        return $base.'/'.ltrim($path, '/').($query ? '?'.http_build_query($query) : '');
+    }
+}
+
+if (! function_exists('absolute_url')) {
+    /**
+     * Make a stored image / file URL absolute (the frontend runs on another domain).
+     * "/storage/x.jpg" → "https://api.client.com/storage/x.jpg"; full URLs and null stay as they are.
+     */
+    function absolute_url(?string $url): ?string
+    {
+        if ($url === null || $url === '') {
+            return null;
+        }
+
+        return preg_match('#^(https?:)?//#i', $url) ? $url : url($url);
+    }
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Faqs\Models;
 
+use App\Core\Headless\TouchesContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
@@ -11,7 +12,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Faq extends Model
 {
-    use LogsActivity, SoftDeletes;
+    use LogsActivity, SoftDeletes, TouchesContent;
 
     protected $table = 'faqs';
 
@@ -40,5 +41,17 @@ class Faq extends Model
             ->logFillable()
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
+    }
+
+    /** @return list<string> */
+    public function contentTags(): array
+    {
+        return ['faqs'];
+    }
+
+    /** @return array<string, mixed> */
+    public function toContent(): array
+    {
+        return ['id' => $this->id, 'question' => $this->question, 'answer' => $this->answer, 'group' => $this->group_name];
     }
 }
