@@ -29,6 +29,14 @@ class TicketSettings
         return (string) setting('ticket_signature', "{agent}\n{site}");
     }
 
+    /** assignee_managers (default) | assignee | everyone */
+    public static function notifyNew(): string
+    {
+        $value = (string) setting('ticket_notify_new', 'assignee_managers');
+
+        return in_array($value, ['assignee_managers', 'assignee', 'everyone'], true) ? $value : 'assignee_managers';
+    }
+
     public static function reopenClosed(): bool
     {
         return (bool) setting('ticket_reopen_closed', true);

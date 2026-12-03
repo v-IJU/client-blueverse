@@ -2554,7 +2554,9 @@ Guide for clients and setup: **INTEGRATIONS.md**. Code map:
 | Gmail / Outlook on/off | settings `integrations_google`, `integrations_microsoft` (Settings › Integrations), `Providers::enabled()` |
 | Website chat (guide: WEBSITE_CHAT.md): logic / API / script | `Tickets/Support/ChatWidget.php`, `Controllers/Content/ChatController.php` (`/api/v1/content/chat/*`), `Resources/chat-widget.js` served at `/chat-widget.js` |
 | Live thread refresh (admin) | `admin.tickets.thread` + `[data-live-thread]` in `resources/admin/js/forms.js` |
-| Tests | `tests/Feature/IntegrationsTicketsTest.php`, `tests/Feature/ChatWidgetTest.php` |
+| Chat bot engine / FAQ search / builder | `Tickets/Support/Bot/{ChatBot,FaqSearch,BotTemplates}.php`, `Controllers/Admin/ChatBotController.php`, `Resources/js/admin/bot-builder.js` |
+| Bot live lookups (WEBSITE_CHAT.md §12) | `php artisan make:bot-action OrderStatus` → `app/Bot/OrderStatusAction.php` (auto-found), interface `Support/Bot/ChatBotAction.php`; webhooks signed `X-Chatbot-Signature` |
+| Tests | `tests/Feature/IntegrationsTicketsTest.php`, `tests/Feature/ChatWidgetTest.php`, `tests/Feature/ChatBotTest.php` |
 
 Rules: never log or return tokens/credentials; drivers return raw MIME so one parser handles every
 provider; anything automated (Auto-Submitted, bulk, bounces) is never answered.

@@ -13,6 +13,7 @@
                 <small class="text-secondary">A chat bubble on your website. Each chat becomes a ticket; replies show in the chat, or go by email if the visitor has left. Nothing to connect, no approvals.</small>
             </div>
             @can('integrations.manage')
+                <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.tickets.bot') }}"><i class="bi bi-robot me-1"></i> Bot</a>
                 <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#chatWidget"><i class="bi bi-sliders me-1"></i> Set up</button>
             @endcan
         </div>
@@ -38,6 +39,7 @@
                             </optgroup>
                         </select>
                     </div>
+                    <div class="col-md-6"><x-admin.form.input name="chat_widget_reply_time" label="Reply time shown to visitors" :value="setting('chat_widget_reply_time')" placeholder="We usually reply within an hour" maxlength="80" hint="Shown on the “talk to a person” form, so visitors know what to expect. Empty = not shown." /></div>
                     <div class="col-12"><x-admin.form.textarea name="chat_widget_greeting" label="Greeting" rows="2" :value="setting('chat_widget_greeting')" placeholder="Hi! 👋 How can we help? Leave your message and email: we'll reply here, or by email if you've left." /></div>
                     <div class="col-md-6">
                         <x-admin.form.select name="chat_widget_mailbox" label="Send emails from" :options="$mailboxes->mapWithKeys(fn ($m) => [$m->id => $m->name.' ('.$m->account.')'])->all()" placeholder="Site's normal email (MAIL_* in .env)" :value="setting('chat_widget_mailbox')" hint="Pick a connected mailbox so the visitor's email replies come back into the same ticket." />

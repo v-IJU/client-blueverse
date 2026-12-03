@@ -7,6 +7,7 @@ namespace App\Modules\Tickets\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Integrations\Models\Integration;
+use App\Modules\Tickets\Jobs\EmailUnseenChatReply;
 use App\Modules\Tickets\Jobs\SendTicketMessage;
 use App\Modules\Tickets\Models\Ticket;
 use App\Modules\Tickets\Models\TicketAttachment;
@@ -45,6 +46,28 @@ class TicketController extends Controller implements HasMiddleware
         return view('tickets::admin.index', $this->listData($request) + ['selected' => null]);
     }
 
+    /**
+     * Live ticket list (tabs + list): the list page asks after every change (Reverb) or every 20 s.
+     * Sends the page's key back; the HTML only when something changed.
+     */
+    public function list(Request $request): JsonResponse
+    {
+        $data = $this->listData($request) + ['selected' => $request->integer('selected') ? Ticket::query()->find($request->integer('selected')) : null];
+        // Page links must open the normal list page, not this JSON endpoint.
+        $data['tickets']->withPath(route('admin.tickets.index'))->appends(['key' => null, 'selected' => null]);
+        $tabs = view('tickets::admin._tabs', $data)->render();
+        $list = view('tickets::admin._list', $data)->render();
+        $key = md5($tabs.$list);
+
+        return response()->json($request->query('key') === $key ? ['key' => $key] : ['key' => $key, 'tabs' => $tabs, 'list' => $list]);
+    }
+
+    /** Sidebar "Tickets" badge. */
+    public function unread(): JsonResponse
+    {
+        return response()->json(['count' => Ticket::query()->active()->where('is_unread', true)->count()]);
+    }
+
     public function show(Request $request, Ticket $ticket): View
     {
         if ($ticket->is_unread) {
@@ -78,6 +101,11 @@ class TicketController extends Controller implements HasMiddleware
             // Website chat: in the chat window while the visitor is there; email when they've left (setting).
             $chatOnly = $ticket->channel === 'chat' && ($ticket->visitorOnline() || ! ChatWidget::emailWhenAway());
             $message = TicketMailer::queueReply($ticket, $html.($chatOnly ? '' : TicketMailer::signature($request->user())), $request->user(), $cc, 'reply', $chatOnly);
+            // (Needs a real queue: the "sync" queue ignores the delay.)
+            if ($chatOnly && ChatWidget::emailWhenAway() && config('queue.default') !== 'sync') {
+                // Visitor leaves before their bubble fetches it → emailed after all.
+                EmailUnseenChatReply::dispatch($message->id)->delay(now()->addMinutes(ChatWidget::UNSEEN_EMAIL_MINUTES))->afterCommit();
+            }
             foreach ($request->file('attachments', []) as $file) {
                 $message->attachments()->create([
                     'path' => TicketFiles::store($file), 'name' => $file->getClientOriginalName(),
@@ -105,18 +133,24 @@ class TicketController extends Controller implements HasMiddleware
     }
 
     /** Live refresh of the conversation (website chats): the open ticket page asks every few seconds. */
-    public function thread(Ticket $ticket): JsonResponse
+    public function thread(Request $request, Ticket $ticket): JsonResponse
     {
-        $ticket->load(['messages.user', 'messages.attachments']);
-        $key = $ticket->messages->max('id').'-'.$ticket->messages->max('updated_at').'-'.($ticket->visitorOnline() ? 1 : 0);
+        $online = $ticket->visitorOnline();
+        $latest = $ticket->messages()->reorder()->selectRaw('max(id) as id, max(updated_at) as at')->first();
+        $key = ($latest->id ?? 0).'-'.($latest->at ?? '').'-'.($online ? 1 : 0).'-'.$ticket->status;
         if ($ticket->is_unread) {
             $ticket->forceFill(['is_unread' => false])->saveQuietly();
         }
+        // Nothing changed since the page's last check: skip rendering the conversation.
+        if ($request->query('key') === $key) {
+            return response()->json(['key' => $key, 'online' => $online, 'html' => null]);
+        }
+        $ticket->load(['messages.user', 'messages.attachments']);
 
         return response()->json([
             'key' => $key,
             'html' => view('tickets::admin._messages', ['ticket' => $ticket])->render(),
-            'online' => $ticket->visitorOnline(),
+            'online' => $online,
         ]);
     }
 

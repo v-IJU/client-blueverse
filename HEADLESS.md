@@ -280,3 +280,8 @@ Why a queued job instead of calling Next.js during the save: the save stays inst
 when the website is down or redeploying (the job retries), and several quick saves become one call.
 Without a worker (`QUEUE_CONNECTION=sync`), the call is sent right after the admin's response instead.
 The 1-hour `revalidate` in the frontend is a backup in case a call is ever lost.
+
+> **Caching rule for content endpoints:** cache plain arrays only (`->toArray()`, `->all()` of arrays). Production caches
+> don't rebuild PHP objects (`config/cache.php` → `serializable_classes = false`): a cached model, Collection or `stdClass`
+> comes back as `__PHP_Incomplete_Class`. Cast to objects after reading the cache (see `SiteController::site()` → `social`).
+> `tests/Feature/CacheSerializationTest.php` checks every endpoint against a real file cache: add new endpoints there.

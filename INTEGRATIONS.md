@@ -217,10 +217,22 @@ The URLs are the client's admin domains; the hub only redirects back to those ho
    - **One person**: everything goes to them.
    - **Nobody**: tickets stay unassigned, and everyone who can see tickets is notified; someone picks it up.
 
-**Who gets notified**
-- An assigned new ticket notifies only the assignee (super admins aren't flooded).
-- An unassigned one notifies everyone with `tickets.view`.
-- A customer reply notifies the assignee.
+**Who gets notified** (bell + toast, live with Reverb). Settings › Tickets › **Who gets a bell notification for a new ticket**:
+
+| Setting | New ticket, assigned | New ticket, unassigned | Customer reply |
+|---|---|---|---|
+| **The assigned agent + supervisors** (default) | assignee + everyone with `tickets.manage` + super admins | everyone with `tickets.view` | assignee (unassigned: everyone with `tickets.view`) |
+| Only the assigned agent | assignee | everyone with `tickets.view` | same |
+| Everyone who can see tickets | everyone with `tickets.view` | everyone with `tickets.view` | same |
+
+- Nobody is notified twice (an assignee who is also a supervisor gets one bell).
+- The bell is sent through the **queue**: Horizon must run (`docker compose ps horizon`). No bell at all = check the queue first.
+- Code: `app/Modules/Tickets/Support/TicketNotifier.php`.
+
+**Live ticket list:** the Tickets list, its tab counts and the sidebar **Tickets** badge update by themselves when a
+ticket arrives or changes: instantly with Reverb (private channel `tickets`, needs `tickets.view`), otherwise the list
+checks every 20 s and the badge every 60 s. Code: `app/Modules/Tickets/Resources/js/admin/tickets-live.js`,
+`TicketController::list()` / `unread()`.
 
 **Reassigning**: anyone with `tickets.manage` (an agent or the super admin) changes **Assigned to** on the
 ticket. The new person is notified, and the conversation gets a history line, e.g. "Anu assigned this to Ravi".

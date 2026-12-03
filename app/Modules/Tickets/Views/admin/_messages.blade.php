@@ -37,7 +37,7 @@
         @endif
         @if ($message->isEmailed())
             <div class="small mt-2">
-                @if ($message->delivery_status === 'chat')<span class="text-success"><i class="bi bi-chat-dots"></i> Shown in the chat</span>
+                @if ($message->delivery_status === 'chat')<span class="text-success"><i class="bi bi-chat-dots"></i> {{ $message->sent_at ? 'Seen in the chat' : 'Shown in the chat' }}</span>
                 @elseif ($message->delivery_status === 'sent')<span class="text-success"><i class="bi bi-check2-all"></i> Sent {{ $message->sent_at?->diffForHumans() }}</span>
                 @elseif ($message->delivery_status === 'failed')
                     <span class="text-danger"><i class="bi bi-exclamation-triangle"></i> Not sent: {{ \Illuminate\Support\Str::limit((string) $message->delivery_error, 160) }}</span>

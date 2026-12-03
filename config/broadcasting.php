@@ -45,6 +45,9 @@ return [
             ],
             'client_options' => [
                 // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
+                // Short, so a stopped Reverb never makes a request (chat message, notification) hang.
+                'connect_timeout' => 2,
+                'timeout' => 3,
             ],
         ],
 

@@ -6,12 +6,14 @@ namespace App\Modules\Tickets\Models;
 
 use App\Models\User;
 use App\Modules\Integrations\Models\Integration;
+use App\Modules\Tickets\Support\TicketRealtime;
 use App\Modules\Tickets\Support\TicketSettings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -33,6 +35,19 @@ use Illuminate\Support\Carbon;
  */
 class Ticket extends Model
 {
+    /** Status / assignee changes: realtime nudge (the visitor's chat ends at once when resolved). */
+    protected static function booted(): void
+    {
+        static::created(function (Ticket $ticket): void {
+            DB::afterCommit(fn () => TicketRealtime::nudge($ticket, 'created', false));
+        });
+        static::updated(function (Ticket $ticket): void {
+            if ($ticket->wasChanged(['status', 'assigned_to', 'priority'])) {
+                DB::afterCommit(fn () => TicketRealtime::nudge($ticket, 'status', $ticket->wasChanged('status')));
+            }
+        });
+    }
+
     public const STATUSES = ['open' => 'Open', 'pending' => 'Waiting on customer', 'resolved' => 'Resolved', 'closed' => 'Closed'];
 
     public const PRIORITIES = ['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'];

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\Tickets\Models;
 
 use App\Models\User;
+use App\Modules\Tickets\Support\TicketRealtime;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * One entry in a ticket's conversation.
@@ -42,6 +44,19 @@ use Illuminate\Support\Carbon;
  */
 class TicketMessage extends Model
 {
+    /** Realtime nudge (only when Reverb is on). Notes / history reach agents only. */
+    protected static function booted(): void
+    {
+        static::created(function (TicketMessage $message): void {
+            DB::afterCommit(function () use ($message) {
+                $ticket = $message->ticket;
+                if ($ticket) {
+                    TicketRealtime::nudge($ticket, 'message', in_array($message->type, ['customer', 'reply', 'auto'], true));
+                }
+            });
+        });
+    }
+
     protected $fillable = [
         'ticket_id', 'type', 'user_id', 'from_name', 'from_email', 'to', 'cc', 'subject', 'body_html', 'quoted_html', 'body_text',
         'message_id', 'in_reply_to', 'references', 'integration_id', 'external_id', 'external_thread_id', 'delivery_status', 'delivery_error', 'sent_at',

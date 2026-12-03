@@ -65,7 +65,8 @@ class FaqController extends Controller implements HasMiddleware
 
     public function create(): View
     {
-        return view('faqs::admin.create', ['faq' => new Faq, 'options' => $this->options()]);
+        // ?question=… prefills it (e.g. from Website chat › Bot insights).
+        return view('faqs::admin.create', ['faq' => new Faq(['question' => (string) request('question'), 'group_name' => request('group')]), 'options' => $this->options()]);
     }
 
     public function store(StoreFaqRequest $request): RedirectResponse

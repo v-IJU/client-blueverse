@@ -31,7 +31,8 @@ class SiteController extends Controller
      */
     public function site(): JsonResponse
     {
-        return response()->json(['data' => ContentCache::remember('site', fn () => [
+        // Cache plain arrays only (the cache doesn't rebuild PHP objects, config/cache.php → serializable_classes).
+        $data = ContentCache::remember('site', fn () => [
             'name' => setting('site_name', config('app.name')),
             'tagline' => setting('site_tagline'),
             'logo' => absolute_url(setting('logo')),
@@ -46,8 +47,7 @@ class SiteController extends Controller
                 'address' => setting('contact_address'),
                 'map_embed_url' => setting('map_embed_url'),
             ],
-            // Object even when empty ({} not []), so frontends can always treat it as a map.
-            'social' => (object) array_filter([
+            'social' => array_filter([
                 'facebook' => setting('social_facebook'),
                 'instagram' => setting('social_instagram'),
                 'linkedin' => setting('social_linkedin'),
@@ -74,7 +74,12 @@ class SiteController extends Controller
                 'customer_accounts' => module_enabled('customers') && (bool) setting('customer_accounts', true),
                 'customer_registration' => module_enabled('customers') && (bool) setting('customer_accounts', true) && (bool) setting('customer_registration', true),
             ],
-        ])]);
+        ]);
+        // Object even when empty ({} not []), so frontends can always treat it as a map. Cast after
+        // the cache, never inside it.
+        $data['social'] = (object) ($data['social'] ?? []);
+
+        return response()->json(['data' => $data]);
     }
 
     /**

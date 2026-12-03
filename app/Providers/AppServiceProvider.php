@@ -168,9 +168,19 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('content', function (Request $request) {
             $secret = (string) config('starter.headless.revalidate_secret');
 
-            return $secret !== '' && hash_equals($secret, (string) $request->header('X-Frontend-Key'))
-                ? Limit::none()
-                : Limit::perMinute(120)->by($request->ip());
+            if ($secret !== '' && hash_equals($secret, (string) $request->header('X-Frontend-Key'))) {
+                return Limit::none();
+            }
+            // Website chat polling counts per chat, not per IP: an office / school on one IP can have
+            // many visitors chatting at once.
+            if ($request->isMethod('GET') && $request->routeIs('api.content.chat.messages') && $request->hasHeader('X-Chat-Token')) {
+                return [
+                    Limit::perMinute(60)->by('chat:'.hash('sha256', (string) $request->header('X-Chat-Token'))),
+                    Limit::perMinute(600)->by('chat-ip:'.$request->ip()),   // made-up tokens can't flood
+                ];
+            }
+
+            return Limit::perMinute(120)->by($request->ip());
         });
     }
 

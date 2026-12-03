@@ -41,6 +41,7 @@ class ChatWidgetController extends Controller implements HasMiddleware
             }],
             'chat_widget_mailbox' => ['nullable', 'integer', Rule::exists('integrations', 'id')],
             'chat_widget_email_away' => ['boolean'],
+            'chat_widget_reply_time' => ['nullable', 'string', 'max:80'],
         ]);
 
         $settings->set([
@@ -51,6 +52,7 @@ class ChatWidgetController extends Controller implements HasMiddleware
             'chat_widget_assign_to' => $data['chat_widget_assign_to'] ?? null,
             'chat_widget_mailbox' => isset($data['chat_widget_mailbox']) ? (int) $data['chat_widget_mailbox'] : null,
             'chat_widget_email_away' => $request->boolean('chat_widget_email_away'),
+            'chat_widget_reply_time' => $data['chat_widget_reply_time'] ?? null,
         ]);
 
         return back()->with('success', $request->boolean('chat_widget_enabled') ? 'Website chat is on: the chat bubble now shows on your website.' : 'Website chat settings saved (the bubble is off).');

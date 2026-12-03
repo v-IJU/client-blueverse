@@ -97,7 +97,8 @@ document.addEventListener('click', async (e) => {
 // Show a field only when a select has a value: <div data-show-when="#status" data-show-value="scheduled">.
 document.querySelectorAll('[data-show-when]').forEach((el) => {
     const source = document.querySelector(el.dataset.showWhen);
-    const update = () => el.classList.toggle('d-none', source.value !== el.dataset.showValue);
+    // data-show-value can list several values: "form,webhook".
+    const update = () => el.classList.toggle('d-none', !el.dataset.showValue.split(',').includes(source.value));
     source?.addEventListener('change', update);
     if (source) update();
 });
@@ -124,18 +125,24 @@ document.querySelectorAll('form[data-auto-submit]').forEach((form) => {
 // [data-scroll-bottom]: long conversations open at the newest message.
 document.querySelectorAll('[data-scroll-bottom]').forEach((el) => { el.scrollTop = el.scrollHeight; });
 
-// [data-live-thread="url"]: website-chat tickets refresh their conversation every 5 s (new visitor
-// messages appear without reloading, so a half-written reply is never lost).
+// [data-live-thread="url"]: website-chat tickets refresh their conversation (new visitor messages
+// appear without reloading, so a half-written reply is never lost). Every 5 s; with Reverb on
+// ([data-live-channel]) it refreshes the moment something changes and checks every 30 s as a safety net.
+// Unchanged checks are cheap: the page sends its key and the server skips rendering.
 document.querySelectorAll('[data-live-thread]').forEach((thread) => {
     let key = null;
+    let timer = null;
+    let socket = false;
     const status = document.querySelector('[data-visitor-status]');
     const tick = async () => {
         if (document.hidden) return;
         try {
-            const res = await fetch(thread.dataset.liveThread, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            const url = new URL(thread.dataset.liveThread, location.href);
+            if (key) url.searchParams.set('key', key);
+            const res = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
             if (!res.ok) return;
             const data = await res.json();
-            if (key !== null && data.key !== key) {
+            if (key !== null && data.key !== key && data.html !== null) {
                 const nearBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 120;
                 thread.innerHTML = data.html;
                 if (nearBottom) thread.scrollTop = thread.scrollHeight;
@@ -148,6 +155,21 @@ document.querySelectorAll('[data-live-thread]').forEach((thread) => {
             }
         } catch (e) { /* offline: next tick */ }
     };
+    const schedule = () => { clearInterval(timer); timer = setInterval(tick, socket ? 30000 : 5000); };
     tick();
-    setInterval(tick, 5000);
+    schedule();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+    // Reverb: realtime.js sets window.Echo (it runs after this file, so wait for the page to load).
+    window.addEventListener('DOMContentLoaded', () => {
+        const name = thread.dataset.liveChannel;
+        if (!name || !window.Echo) return;
+        const channel = window.Echo.private(name).listen('.ticket.updated', tick);
+        channel.subscribed?.(() => { socket = true; schedule(); });
+        channel.error?.(() => { socket = false; schedule(); });
+        window.Echo.connector?.pusher?.connection?.bind('state_change', ({ current }) => {
+            socket = current === 'connected' && socket;
+            if (current !== 'connected') schedule();
+        });
+    });
 });

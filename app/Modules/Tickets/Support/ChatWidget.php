@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Tickets\Support;
 
 use App\Modules\Integrations\Models\Integration;
+use App\Modules\Tickets\Models\ChatBotEvent;
+use App\Modules\Tickets\Models\ChatBotNode;
 use App\Modules\Tickets\Models\Ticket;
 use App\Modules\Tickets\Models\TicketMessage;
+use App\Modules\Tickets\Support\Bot\ChatBot;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,6 +26,9 @@ use Illuminate\Support\Str;
  */
 class ChatWidget
 {
+    /** A chat-only reply not fetched by the visitor's bubble within this time is emailed. */
+    public const UNSEEN_EMAIL_MINUTES = 3;
+
     public static function enabled(): bool
     {
         return module_enabled('tickets') && (bool) setting('chat_widget_enabled', false);
@@ -37,6 +43,10 @@ class ChatWidget
             'greeting' => (string) (setting('chat_widget_greeting') ?: "Hi! 👋 How can we help? Leave your message and email: we'll reply here, or by email if you've left."),
             'color' => (string) (setting('chat_widget_color') ?: setting('brand_color', '#2563eb')),
             'site' => (string) setting('site_name', config('app.name')),
+            'bot_name' => (string) (setting('chat_bot_name') ?: 'Assistant'),
+            // Shown on the "talk to a person" form, e.g. "We usually reply within an hour".
+            'reply_time' => (string) setting('chat_widget_reply_time', ''),
+            'realtime' => TicketRealtime::publicConfig(),
         ];
     }
 
@@ -55,7 +65,7 @@ class ChatWidget
     /**
      * New chat → new ticket.
      *
-     * @param  array{name: string, email: string, message: string, page?: string|null}  $data
+     * @param  array{name: string, email: string, message: string, page?: string|null, subject?: string}  $data
      * @return array{0: Ticket, 1: string} the ticket and the visitor's token (only time it's shown)
      */
     public static function start(array $data, Request $request): array
@@ -64,7 +74,8 @@ class ChatWidget
 
         $ticket = DB::transaction(function () use ($data, $request, $token) {
             $ticket = Ticket::query()->create([
-                'subject' => 'Website chat: '.Str::limit(trim(preg_replace('/\s+/', ' ', $data['message']) ?? ''), 70),
+                'subject' => isset($data['subject']) ? Str::limit((string) $data['subject'], 200, '')
+                    : 'Website chat: '.Str::limit(trim(preg_replace('/\s+/', ' ', $data['message']) ?? ''), 70),
                 'status' => 'open',
                 'priority' => 'normal',
                 'channel' => 'chat',
@@ -95,6 +106,41 @@ class ChatWidget
     public static function ended(Ticket $ticket): bool
     {
         return in_array($ticket->status, ['resolved', 'closed'], true);
+    }
+
+    /**
+     * After "talk to a person": the bot conversation becomes an internal note on the ticket, so the
+     * agent sees what the visitor already read and chose, and a "handoff" insight is logged.
+     *
+     * @param  list<array{from: string, text: string}>  $transcript
+     */
+    public static function attachBotContext(Ticket $ticket, array $transcript, ?string $context, ?ChatBotNode $form = null): void
+    {
+        if ($transcript !== []) {
+            $text = "Conversation with the bot before this chat:\n\n".collect($transcript)->take(-40)
+                ->map(fn ($line) => ($line['from'] === 'visitor' ? 'Visitor: ' : 'Bot: ').Str::limit(trim((string) $line['text']), 400))
+                ->implode("\n");
+            if ($context) {
+                $text .= "\n\nContext: {$context}";
+            }
+            $ticket->messages()->create(['type' => 'note', 'body_text' => $text, 'body_html' => EmailBody::textToHtml($text)]);
+        }
+        ChatBotEvent::query()->create([
+            'type' => 'handoff', 'ticket_id' => $ticket->id, 'node_id' => $form?->id,
+            'context' => ChatBot::cleanContext($context),
+            'query' => collect($transcript)->where('from', 'visitor')->last()['text'] ?? null,
+        ]);
+    }
+
+    /**
+     * The widget reports the last message the visitor has really seen (panel open, tab visible).
+     * Chat replies up to there show "Seen in the chat" and are never emailed (EmailUnseenChatReply).
+     */
+    public static function markSeen(Ticket $ticket, int $upToId): void
+    {
+        if ($upToId > 0) {
+            $ticket->messages()->where('delivery_status', 'chat')->whereNull('sent_at')->where('id', '<=', $upToId)->update(['sent_at' => now()]);
+        }
     }
 
     public static function findByToken(?string $token): ?Ticket
@@ -133,15 +179,17 @@ class ChatWidget
      */
     public static function messagesFor(Ticket $ticket, int $afterId = 0): array
     {
+        $messages = $ticket->messages()->with('user:id,name')
+            ->whereIn('type', ['customer', 'reply', 'auto'])
+            ->where('id', '>', $afterId)
+            ->get();
+
         // "I'm still here": remembered at most every 30 s, so polling doesn't write on every call.
         if (! $ticket->visitor_last_seen_at || $ticket->visitor_last_seen_at->isBefore(now()->subSeconds(30))) {
             $ticket->forceFill(['visitor_last_seen_at' => now()])->saveQuietly();
         }
 
-        return $ticket->messages()->with('user:id,name')
-            ->whereIn('type', ['customer', 'reply', 'auto'])
-            ->where('id', '>', $afterId)
-            ->get()
+        return $messages
             ->map(fn (TicketMessage $m) => [
                 'id' => $m->id,
                 'from' => $m->type === 'customer' ? 'visitor' : 'agent',

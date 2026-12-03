@@ -6,6 +6,7 @@ namespace App\Modules\Tickets\Providers;
 
 use App\Models\User;
 use App\Modules\Tickets\Console\FetchTicketsCommand;
+use App\Modules\Tickets\Console\MakeBotActionCommand;
 use App\Modules\Tickets\Models\Ticket;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -17,7 +18,7 @@ class TicketsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([FetchTicketsCommand::class]);
+            $this->commands([FetchTicketsCommand::class, MakeBotActionCommand::class]);
         }
 
         // The chat widget script: no session, no cookies, cacheable, embeddable on other domains.
@@ -27,7 +28,8 @@ class TicketsServiceProvider extends ServiceProvider
 
                 return response((string) file_get_contents($file), 200, [
                     'Content-Type' => 'application/javascript; charset=utf-8',
-                    'Cache-Control' => 'public, max-age=3600',
+                    // 5 min, then revalidated by ETag (cheap 304): updates reach every site quickly.
+                    'Cache-Control' => 'public, max-age=300, stale-while-revalidate=3600',
                     'ETag' => '"'.md5_file($file).'"',
                     'Access-Control-Allow-Origin' => '*',
                     'X-Content-Type-Options' => 'nosniff',

@@ -82,8 +82,10 @@
                                 @if ($item['key'] === 'inbox' && ($unreadMessages = \App\Modules\Inbox\Models\ContactMessage::unread()->count()))
                                     <span class="badge bg-danger rounded-pill">{{ $unreadMessages }}</span>
                                 @endif
-                                @if ($item['key'] === 'tickets' && ! empty($ticketsUnread))
-                                    <span class="badge bg-danger rounded-pill">{{ $ticketsUnread > 99 ? '99+' : $ticketsUnread }}</span>
+                                @if ($item['key'] === 'tickets' && isset($ticketsUnread))
+                                    {{-- Live: refreshed by Tickets/Resources/js/admin/tickets-live.js --}}
+                                    <span @class(['badge bg-danger rounded-pill', 'd-none' => ! $ticketsUnread]) data-tickets-badge="{{ route('admin.tickets.unread') }}"
+                                          @if (\App\Modules\Tickets\Support\TicketRealtime::enabled()) data-tickets-channel="{{ \App\Modules\Tickets\Support\TicketRealtime::listChannel() }}" @endif>{{ $ticketsUnread > 99 ? '99+' : $ticketsUnread }}</span>
                                 @endif
                             </a>
                         @endif
