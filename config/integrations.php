@@ -49,5 +49,12 @@ return [
         'fetch_batch' => (int) env('INTEGRATIONS_FETCH_BATCH', 50),   // emails per mailbox per run (every minute)
         'max_attachment_mb' => (int) env('INTEGRATIONS_MAX_ATTACHMENT_MB', 20),
         'first_sync_hours' => 24,                                      // on connect: fetch mail from the last 24 h
+        // IMAP logs in on every check: every 2 min = 720 logins a day (Gmail is happier than at 1 min).
+        // Microsoft / Gmail API (OAuth) mailboxes are checked every minute.
+        'imap_interval' => (int) env('INTEGRATIONS_IMAP_INTERVAL', 2),
+        // A refused login is retried (2, 4, 8, 15 min…). "Reconnect needed" only after this many refusals in a row
+        // over at least this many minutes. Then it still retries once an hour, in case the server was the problem.
+        'login_failures_before_reconnect' => 5,
+        'login_failing_minutes_before_reconnect' => 30,
     ],
 ];

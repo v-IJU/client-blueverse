@@ -186,7 +186,7 @@ class IntegrationController extends Controller implements HasMiddleware
         if (! class_exists(FetchMailbox::class) || ! module_enabled('tickets')) {
             return back()->with('error', 'Turn on the Tickets module first.');
         }
-        $created = (new FetchMailbox($integration->id))->handle(app(InboundProcessor::class));
+        $created = (new FetchMailbox($integration->id, force: true))->handle(app(InboundProcessor::class));
         $integration->refresh();
 
         return $integration->status === Integration::CONNECTED

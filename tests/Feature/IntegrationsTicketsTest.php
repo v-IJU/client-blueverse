@@ -215,6 +215,7 @@ class IntegrationsTicketsTest extends TestCase
 
     public function test_outlook_driver_fetches_mime_and_sends_with_threading_headers(): void
     {
+        $this->travelTo('2026-12-02 12:00:00');   // the fake email is from 09:00 that day (first sync = last 24 h)
         $integration = $this->mailbox('microsoft');
         Cache::put("integrations:token:{$integration->id}", 'AT', 600);
         $raw = $this->raw('Printer broken', 'It shows error 42.');
@@ -249,6 +250,7 @@ class IntegrationsTicketsTest extends TestCase
 
     public function test_gmail_driver_fetches_and_replies_in_thread(): void
     {
+        $this->travelTo('2026-12-02 12:00:00');
         $integration = $this->mailbox('google');
         Cache::put("integrations:token:{$integration->id}", 'AT', 600);
         $raw = $this->raw('Refund', 'Please refund order 9.');
@@ -279,6 +281,11 @@ class IntegrationsTicketsTest extends TestCase
         (new FetchMailbox($integration->id))->handle(app(InboundProcessor::class));
         $this->assertSame(Integration::ERROR, $integration->fresh()->status);
         $this->assertSame(1, $integration->fresh()->error_count);
+
+        // Back-off: the next scheduled run waits 2 min after an error
+        (new FetchMailbox($integration->id))->handle(app(InboundProcessor::class));
+        $this->assertSame(1, $integration->fresh()->error_count);
+        $this->travel(3)->minutes();
 
         // Token gone at the hub → "Reconnect needed", and no more fetching until then
         Cache::flush();

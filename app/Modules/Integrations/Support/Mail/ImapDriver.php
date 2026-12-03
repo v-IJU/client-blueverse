@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\Integrations\Support\Mail;
 
 use App\Modules\Integrations\Models\Integration;
-use App\Modules\Integrations\Support\Hub\ReconnectRequired;
 use Carbon\CarbonImmutable;
 use RuntimeException;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
@@ -25,6 +24,9 @@ use Webklex\PHPIMAP\Folder;
  */
 class ImapDriver implements MailboxDriver
 {
+    /** Server answers that mean "login refused" (Gmail, Outlook, Dovecot, cPanel…). */
+    private const LOGIN_REFUSED = '/AUTHENTICATIONFAILED|AUTHENTICATE failed|LOGIN failed|Invalid credentials|authentication failed|Web login required|Application-specific password|Too many simultaneous connections|Account exceeded|\[ALERT\]/i';
+
     /** @var array<int, Client> one connection per integration during a run */
     private array $clients = [];
 
@@ -115,9 +117,13 @@ class ImapDriver implements MailboxDriver
         ]);
         try {
             $client->connect();
-        } catch (AuthFailedException $e) {
-            throw new ReconnectRequired('The mailbox rejected the username or password. Update them in Integrations.', 0, $e);
         } catch (Throwable $e) {
+            // Login refused: webklex raises AuthFailedException or a plain server error ("NO [AUTHENTICATIONFAILED] …").
+            // Keep the server's own words: they say whether it's the password or a busy server.
+            if ($e instanceof AuthFailedException || preg_match(self::LOGIN_REFUSED, $e->getMessage())) {
+                $said = trim((string) preg_replace('/\s+/', ' ', $e->getMessage()));
+                throw new LoginRejected('The mail server refused the login'.($said !== '' ? ' ('.str($said)->limit(160).')' : '').'.', 0, $e);
+            }
             throw new RuntimeException('Could not connect to '.($c['imap_host'] ?? 'the IMAP server').': '.$e->getMessage(), 0, $e);
         }
 

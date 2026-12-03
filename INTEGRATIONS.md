@@ -333,8 +333,17 @@ Staff reply → SendTicketMessage job → driver->send(): Gmail API / Graph send
   - Our own Message-ID, plus In-Reply-To and References, so the reply stays in the customer's
     thread; in Gmail it stays in the same conversation.
   - Automatic emails carry `Auto-Submitted: auto-replied`.
-- **Failures**: a mailbox error marks the card "Error" and alerts admins after 3 failures in a row (once). Lost
-  access marks it "Reconnect needed" and alerts admins. A failed reply notifies the agent who wrote it.
+- **Failures**: a mailbox error marks the card "Error", retries with back-off (2, 4, 8, then every 15 min) and alerts
+  admins after 3 failures in a row (once). Removed OAuth access (Outlook / Gmail API) marks it "Reconnect needed" at once
+  and alerts admins. A failed reply notifies the agent who wrote it.
+- **Refused IMAP login** (Gmail, Yahoo, cPanel…): servers sometimes refuse a *valid* app password (busy, too many
+  logins, a security check). So a refusal is retried with the same back-off and shown as "Error … Retrying automatically
+  (try 2)", with the server's own words. Only after 5 refusals in a row over 30+ minutes does it say **Reconnect needed**
+  (one alert). Even then it retries hourly and goes back to **Connected** by itself when the login works again.
+  "Fetch now" and "Test" try immediately. Tuning: `config/integrations.php` → `mail.login_failures_before_reconnect`,
+  `mail.login_failing_minutes_before_reconnect`.
+- **Check frequency**: Outlook / Gmail API every minute; IMAP every 2 minutes (each IMAP check is a login; 720 a day
+  keeps Gmail happy). `INTEGRATIONS_IMAP_INTERVAL=1` for every minute.
 
 The queue (Horizon) must run. Without a worker, `QUEUE_CONNECTION=sync` works for small sites;
 fetching still runs from the scheduler.
@@ -382,7 +391,9 @@ A real IMAP round trip runs when Dovecot listens on 127.0.0.1:1143.
 | Google: "This app isn't verified" | Normal before verification (Advanced › Continue). Over 100 users: complete verification |
 | Microsoft: "Need admin approval" | Send the IT admin the approval link from the Outlook card |
 | "Reconnect needed" | The user removed access, changed their password (Microsoft), or the refresh token expired; click Reconnect |
-| IMAP: "rejected the username or password" | Wrong password, or the provider needs an app password (Yahoo, iCloud, Zoho with 2FA) |
+| IMAP: "refused the login … Retrying automatically" | Usually temporary (Gmail does this a few times a week): it retries by itself, nothing to do. Same message for hours → see the next row |
+| IMAP: "Reconnect needed … kept refusing" | Wrong / revoked password, or the provider needs an app password (Gmail, Yahoo, iCloud, Zoho with 2FA). Gmail: make a new App password (myaccount.google.com › Security › App passwords), paste it in **Mailbox settings**. Server words `[ALERT] Web login required` / `Please log in via your web browser`: sign in to that Gmail once in a browser from the same network, then click Test |
+| IMAP: "Could not connect" | Network / host / port problem (not the password). Retried with back-off |
 | No new tickets | Is the scheduler running? (`schedule:work` or cron). Is the queue running? Is "Create tickets" on? Is the email automated? |
 | Reply "Not sent" | Read the reason on the reply. Fix the mailbox (Reconnect / password), then click **Try again** |
 

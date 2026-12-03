@@ -88,6 +88,16 @@ class Integration extends Model
 
     public function markHealthy(): void
     {
-        $this->forceFill(['status' => self::CONNECTED, 'last_error' => null, 'error_count' => 0, 'last_sync_at' => now()])->save();
+        $settings = $this->settings ?? [];
+        unset($settings['login_failures'], $settings['login_failing_since'], $settings['retry_after']);
+        $this->forceFill(['status' => self::CONNECTED, 'last_error' => null, 'error_count' => 0, 'last_sync_at' => now(), 'settings' => $settings])->save();
+    }
+
+    /** Not before this time (back-off after errors, IMAP interval). */
+    public function waitingUntil(): ?Carbon
+    {
+        $at = $this->setting('retry_after');
+
+        return $at ? Carbon::parse($at) : null;
     }
 }

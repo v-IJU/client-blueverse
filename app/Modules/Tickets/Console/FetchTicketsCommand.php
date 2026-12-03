@@ -28,14 +28,15 @@ class FetchTicketsCommand extends Command
 
         $integrations = Integration::query()
             ->whereIn('provider', ['microsoft', 'google', 'imap'])
-            ->where('status', '!=', Integration::RECONNECT)
+            // Refused IMAP logins stay in (FetchMailbox retries them hourly); removed OAuth access doesn't.
+            ->where(fn ($q) => $q->where('status', '!=', Integration::RECONNECT)->orWhere('provider', 'imap'))
             ->when($this->option('id'), fn ($q, $id) => $q->whereKey($id))
             ->get()
             ->filter(fn (Integration $i) => (bool) $i->setting('tickets', true));
 
         foreach ($integrations as $integration) {
             if ($this->option('now')) {
-                $created = (new FetchMailbox($integration->id))->handle(app(InboundProcessor::class));
+                $created = (new FetchMailbox($integration->id, force: true))->handle(app(InboundProcessor::class));
                 $integration->refresh();
                 $this->line("{$integration->name} ({$integration->account}): {$created} new, status {$integration->status}".($integration->last_error ? " — {$integration->last_error}" : ''));
             } else {

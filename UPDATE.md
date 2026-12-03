@@ -121,6 +121,9 @@ docker compose exec app php artisan test
       - Gmail / Outlook one-click: System › Integrations › **How to set up** (`INTEGRATIONS.md` §1.1, or §2 for the hub).
       - Agents: a role with `dashboard.view` + `tickets.view/reply/manage` (`INTEGRATIONS.md` §3.1).
       - Website chat: run `php artisan migrate` again if you updated before it existed, then Integrations › Website chat › Set up (`WEBSITE_CHAT.md`).
+      - Mailbox fix: a refused IMAP login (Gmail does this now and then) is retried instead of "Reconnect needed" at once;
+        IMAP checked every 2 min. No migration; `php artisan optimize:clear`. Parked mailboxes heal by themselves within an hour,
+        or click Test.
       - Chat review update: no migration. `npm run build` (admin), `php artisan optimize:clear`, Ctrl+F5 on the sites once.
         New: WebSockets via Reverb with polling fallback, unseen chat replies emailed after 3 min (needs a real queue),
         "Seen in the chat", per-chat polling limit, reply-time text, `window.LaunchKitChat` JS API (`WEBSITE_CHAT.md` §14, §8).
