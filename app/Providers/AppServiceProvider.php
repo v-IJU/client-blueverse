@@ -190,7 +190,8 @@ class AppServiceProvider extends ServiceProvider
             if ($event->user instanceof Customer && ! session('customer_impersonated_by')) {
                 $event->user->forceFill(['last_login_at' => now(), 'last_login_ip' => request()->ip()])->saveQuietly();
             }
-            if ($event->user instanceof User) {
+            // "Sign in as" is logged by ImpersonationController, not as the user's own sign-in.
+            if ($event->user instanceof User && ! LoginRecorder::switchingAccounts()) {
                 $event->user->forceFill(['last_login_at' => now(), 'last_login_ip' => request()->ip()])->saveQuietly();
                 activity('auth')->causedBy($event->user)->event('login')->log('Signed in');
             }

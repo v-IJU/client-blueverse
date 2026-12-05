@@ -2560,3 +2560,22 @@ Guide for clients and setup: **INTEGRATIONS.md**. Code map:
 
 Rules: never log or return tokens/credentials; drivers return raw MIME so one parser handles every
 provider; anything automated (Auto-Submitted, bulk, bounces) is never answered.
+
+---
+
+## 36. Testing: QA hooks and the QA Lab
+
+Testers use the separate **LaunchKit QA Lab** repo (`launchkit-qa-lab`): smoke, browser (Playwright), load
+(Artillery, incl. 100+ bot users with WebSockets), reports. It works for any Laravel project. LaunchKit adds two hooks:
+
+| Hook | What | Where |
+|---|---|---|
+| `php artisan qa:seed [--password=…]` | Known test data: QA users per role (`qa.admin@example.test`, `qa.supervisor@…`, `qa.agent1-3@…`, `qa.editor@…`), 14 FAQs in 5 groups, a bot menu (if none), 6 sample tickets, chat on → "QA agent" role. Safe to repeat; refuses in production without `--force` | `app/Core/Console/QaSeedCommand.php` |
+| `LOADTEST_KEY` (32+ chars) | Requests with header `X-Load-Test-Key: <key>` skip **all** rate limits (one load machine = one IP). Ignored in production unless `LOADTEST_ALLOW_PRODUCTION=true` | `app/Core/Testing/LoadTest.php`, `ThrottleRequestsUnlessLoadTest` (the `throttle` alias, bootstrap/app.php) |
+
+Staging setup for testers: `LOADTEST_KEY=…` in `.env`, `php artisan config:clear`, `php artisan qa:seed`, then give
+testers the URL, the key and the QA password. Tests: `tests/Feature/QaHooksTest.php`.
+
+Found by the QA Lab and fixed: a weak single FAQ match was answered as if it were the answer (§11.5 of
+WEBSITE_CHAT.md); the admin ticket page / list could miss a message that arrived between page render and the
+WebSocket subscription (now: the page carries the rendered state's key, and checks again on subscribe).

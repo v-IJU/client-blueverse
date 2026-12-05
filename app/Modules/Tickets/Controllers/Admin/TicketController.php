@@ -62,6 +62,17 @@ class TicketController extends Controller implements HasMiddleware
         return response()->json($request->query('key') === $key ? ['key' => $key] : ['key' => $key, 'tabs' => $tabs, 'list' => $list]);
     }
 
+    /**
+     * What the conversation looks like right now (last message, edits, visitor online, status). The page is
+     * rendered with it (data-live-key), so a change between rendering and the first live check isn't missed.
+     */
+    public static function threadKey(Ticket $ticket, ?bool $online = null): string
+    {
+        $latest = $ticket->messages()->reorder()->selectRaw('max(id) as id, max(updated_at) as at')->first();
+
+        return ($latest->id ?? 0).'-'.($latest->at ?? '').'-'.(($online ?? $ticket->visitorOnline()) ? 1 : 0).'-'.$ticket->status;
+    }
+
     /** Sidebar "Tickets" badge. */
     public function unread(): JsonResponse
     {
@@ -136,8 +147,7 @@ class TicketController extends Controller implements HasMiddleware
     public function thread(Request $request, Ticket $ticket): JsonResponse
     {
         $online = $ticket->visitorOnline();
-        $latest = $ticket->messages()->reorder()->selectRaw('max(id) as id, max(updated_at) as at')->first();
-        $key = ($latest->id ?? 0).'-'.($latest->at ?? '').'-'.($online ? 1 : 0).'-'.$ticket->status;
+        $key = self::threadKey($ticket, $online);
         if ($ticket->is_unread) {
             $ticket->forceFill(['is_unread' => false])->saveQuietly();
         }

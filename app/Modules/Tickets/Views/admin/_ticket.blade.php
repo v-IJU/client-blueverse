@@ -38,7 +38,7 @@
     @endcan
 </div>
 
-<div class="p-4 flex-fill d-flex flex-column gap-3 bg-body-tertiary" style="max-height: 70vh; overflow-y: auto" data-scroll-bottom @if ($ticket->channel === 'chat') data-live-thread="{{ route('admin.tickets.thread', $ticket) }}" @if (\App\Modules\Tickets\Support\TicketRealtime::enabled()) data-live-channel="{{ \App\Modules\Tickets\Support\TicketRealtime::agentChannel($ticket->id) }}" @endif @endif>
+<div class="p-4 flex-fill d-flex flex-column gap-3 bg-body-tertiary" style="max-height: 70vh; overflow-y: auto" data-scroll-bottom @if ($ticket->channel === 'chat') data-live-thread="{{ route('admin.tickets.thread', $ticket) }}" data-live-key="{{ \App\Modules\Tickets\Controllers\Admin\TicketController::threadKey($ticket) }}" @if (\App\Modules\Tickets\Support\TicketRealtime::enabled()) data-live-channel="{{ \App\Modules\Tickets\Support\TicketRealtime::agentChannel($ticket->id) }}" @endif @endif>
     @include('tickets::admin._messages')
 </div>
 

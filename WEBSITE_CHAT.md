@@ -515,7 +515,9 @@ Context names: letters, numbers, `- _ .`.
 No AI: word matching (`Support/Bot/FaqSearch.php`).
 - Small words ("how", "the", "my", "do"…) are ignored; simple endings are removed ("delivering" → "deliver", "orders" → "order").
 - Each of the visitor's words found in an FAQ **question** counts 3, in its answer or group name 1. Score = found / possible (0–1), +0.3 if the whole typed phrase is inside the question.
-- Score ≥ **0.6** (`confident`): that answer. Between **0.3** (`show_from`) and 0.6: "Which one matches?" with up to 3 questions. Below 0.3: "couldn't find" + Talk to a person, logged in Insights.
+- Score ≥ **0.6** (`confident`): that answer. Between **0.3** (`show_from`) and 0.6: never answered directly, even with
+  one match: "Is this what you mean?" (one) or "Which one matches?" (up to 3), plus Talk to a person. So "can I pay with
+  bitcoin" doesn't get the "How do I pay?" answer just because "pay" matched. Below 0.3: "couldn't find" + Talk to a person, logged in Insights.
 - Tune in `config/chatbot.php` → `search`. The FAQ list is cached per content version, so saving an FAQ shows in the bot at once.
 
 **Write FAQs the way customers ask:** "How long does a refund take?" beats "Refund policy". Put the words people use in the question.

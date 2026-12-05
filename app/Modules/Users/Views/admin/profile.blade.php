@@ -37,6 +37,7 @@
                             <x-admin.form.input class="col-md-6" name="first_name" label="First name" :value="$user->first_name ?: \Illuminate\Support\Str::before($user->name, ' ')" required />
                             <x-admin.form.input class="col-md-6" name="last_name" label="Last name" :value="$user->last_name ?: \Illuminate\Support\Str::after($user->name, ' ')" required />
                             <x-admin.form.input class="col-md-6" name="email" type="email" label="Email" :value="$user->email" required />
+                            <x-admin.form.input class="col-md-6" name="current_password" type="password" label="Current password" autocomplete="current-password" hint="Only needed when you change your email." />
                             <x-admin.form.input class="col-md-6" name="phone" label="Phone" :value="$user->phone" />
                             <x-admin.form.input class="col-md-6" name="job_title" label="Job title" :value="$user->job_title" />
                             <div class="col-md-6">

@@ -6,16 +6,21 @@ namespace App\Modules\Pages\Controllers\Admin;
 
 use App\Core\DataTable\DataTable;
 use App\Core\Localization\Locales;
+use App\Core\Menus\MenuItem;
+use App\Core\Menus\MenuService;
 use App\Http\Controllers\Controller;
 use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Support\BlockRegistry;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Mews\Purifier\Facades\Purifier;
 use Symfony\Component\HttpFoundation\Response;
@@ -78,10 +83,18 @@ class PageController extends Controller implements HasMiddleware
 
     public function update(Request $request, Page $page): RedirectResponse
     {
+        $oldSlug = $page->slug;
         $page->update($this->validated($request, $page));
         $this->afterSave($page);
 
-        return redirect()->route('admin.pages.edit', $page)->with('success', 'Page saved. The website shows the new version now.');
+        $message = 'Page saved. The website shows the new version now.';
+        if ($oldSlug !== $page->slug && ! $page->isTranslation() && ($links = $this->menuLinks($oldSlug)->count())) {
+            $this->menuLinks($oldSlug)->update(['url' => '/'.$page->slug]);
+            app(MenuService::class)->flush();
+            $message .= " {$links} menu link(s) now point to the new URL /{$page->slug}.";
+        }
+
+        return redirect()->route('admin.pages.edit', $page)->with('success', $message);
     }
 
     public function destroy(Page $page): RedirectResponse
@@ -90,10 +103,13 @@ class PageController extends Controller implements HasMiddleware
             return back()->with('error', 'Choose another home page before deleting this one.');
         }
 
+        $links = $page->isTranslation() ? 0 : $this->menuLinks($page->slug)->count();
         $page->delete();
         Cache::forget('sitemap.xml');
 
-        return redirect()->route('admin.pages.index')->with('success', 'Page deleted.');
+        return redirect()->route('admin.pages.index')->with('success', 'Page deleted.'.($links
+            ? " It was linked in the website menu ({$links} link(s) to /{$page->slug}): change or remove them in Content › Menus."
+            : ''));
     }
 
     /**
@@ -138,6 +154,14 @@ class PageController extends Controller implements HasMiddleware
             'blocks.*.data' => ['nullable', 'array'],
         ], ['slug.not_in' => 'This URL is reserved. Pick another one.']);
 
+        if ($this->slugTaken($data['slug'])) {
+            throw ValidationException::withMessages(['slug' => "/{$data['slug']} is already used by another part of the website. Pick another URL."]);
+        }
+        $isHome = $page?->isTranslation() ? false : ($request->boolean('is_home') || ($page?->is_home && ! $request->has('is_home')));
+        if ($isHome && $data['status'] !== 'published') {
+            throw ValidationException::withMessages(['status' => 'The home page must stay published, or every visitor gets "page not found" on /. Choose another home page first.']);
+        }
+
         $data['blocks'] = $this->cleanBlocks($data['blocks'] ?? []);
         if ($page?->isTranslation()) {
             $data['is_home'] = false; // the original decides the home page
@@ -180,6 +204,24 @@ class PageController extends Controller implements HasMiddleware
             Page::query()->whereKeyNot($page->id)->update(['is_home' => false]);
         }
         Cache::forget('sitemap.xml');
+    }
+
+    /** Website menu links (header, footer…) that open /{slug}. */
+    private function menuLinks(string $slug): Builder
+    {
+        return MenuItem::query()->where('location', '!=', 'admin')->whereIn('url', ['/'.$slug, '/'.$slug.'/', url('/'.$slug)]);
+    }
+
+    /** Is /{slug} answered by another route (account, pricing, a module page…)? Then the CMS page would never show. */
+    private function slugTaken(string $slug): bool
+    {
+        try {
+            $route = Route::getRoutes()->match(Request::create('/'.$slug, 'GET'));
+        } catch (\Throwable) {
+            return false;   // nothing answers this URL
+        }
+
+        return $route->getName() !== 'pages.show';
     }
 
     private function uniqueSlug(string $slug): string

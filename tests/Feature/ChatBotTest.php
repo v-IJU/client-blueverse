@@ -72,6 +72,13 @@ class ChatBotTest extends TestCase
         $hit = $this->postJson(self::API.'/bot/search', ['q' => 'delivering to coimbatore'])->json('data');
         $this->assertStringContainsString('2 days', $hit['text']);   // "delivering" ≈ "deliver"
 
+        // Weak single match (only "return" matches): suggested, never answered as if it were the answer
+        $weak = $this->postJson(self::API.'/bot/search', ['q' => 'return gift voucher'])->json('data');
+        $this->assertSame('Is this what you mean?', $weak['text']);
+        $this->assertNull($weak['faq']);
+        $this->assertContains('f:'.Faq::query()->where('question', 'like', 'Can I return%')->value('id'), $this->ids($weak));
+        $this->assertContains('handoff', $this->ids($weak));
+
         $miss = $this->postJson(self::API.'/bot/search', ['q' => 'Do you sell gift cards', 'context' => 'shop<1>'])->json('data');
         $this->assertSame(['handoff', 'main'], $this->ids($miss));
         $event = ChatBotEvent::query()->sole();

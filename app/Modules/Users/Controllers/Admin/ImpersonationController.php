@@ -37,8 +37,11 @@ class ImpersonationController extends Controller
         abort_unless($originalId, 403);
 
         $original = User::query()->findOrFail($originalId);
+        $request->session()->put('impersonation_ending', true);   // not a new sign-in (LoginRecorder)
         Auth::guard('web')->login($original);
+        $request->session()->forget('impersonation_ending');
         $request->session()->regenerate();
+        activity('auth')->causedBy($original)->event('impersonate')->log('Stopped signing in as another user');
 
         return redirect()->route('admin.users.index')->with('success', 'Welcome back to your own account.');
     }

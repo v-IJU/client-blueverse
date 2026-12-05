@@ -18,7 +18,8 @@ class ForcePasswordChange
     {
         $user = $request->user();
 
-        if ($user?->force_password_reset && ! $request->routeIs('admin.profile.*', 'logout', 'user-password.update', 'password.confirm*')) {
+        // Not while an admin uses "Sign in as": they must not choose the user's password, and must be able to go back.
+        if ($user?->force_password_reset && ! $request->session()->has('impersonator_id') && ! $request->routeIs('admin.profile.*', 'logout', 'user-password.update', 'password.confirm*')) {
             return redirect()->route('admin.profile.edit', ['tab' => 'security'])
                 ->with('warning', __('Please choose a new password before continuing.'));
         }

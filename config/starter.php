@@ -24,6 +24,13 @@ return [
     // Staging behind a browser password: "user:password". Empty = off (production). App\Http\Middleware\StagingLock
     'staging_basic_auth' => env('STAGING_BASIC_AUTH', ''),
 
+    // Load tests (QA Lab): requests with header X-Load-Test-Key: <key> skip rate limits. 32+ characters;
+    // ignored in production unless allow_production. Generate: php -r "echo bin2hex(random_bytes(24));"
+    'load_test' => [
+        'key' => env('LOADTEST_KEY', ''),
+        'allow_production' => (bool) env('LOADTEST_ALLOW_PRODUCTION', false),
+    ],
+
     'imports' => [
         'connection' => env('IMPORT_QUEUE_CONNECTION') ?: null,   // null = QUEUE_CONNECTION
         'queue' => env('IMPORT_QUEUE', 'imports'),

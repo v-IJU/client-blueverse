@@ -52,6 +52,12 @@ class ProfileController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $user = $request->user();
+        $emailChanged = strtolower(trim((string) $request->input('email'))) !== strtolower((string) $user->email);
+
+        // A new email is a new way to reset the password: prove it's you (not a borrowed browser, not "Sign in as").
+        abort_if($emailChanged && $request->session()->has('impersonator_id'), 403, 'You cannot change the email of someone you are signed in as.');
+        $request->validate(['current_password' => [Rule::requiredIf($emailChanged), 'nullable', 'current_password']],
+            ['current_password.required' => 'Type your current password to change your email.']);
 
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:100'],
@@ -97,6 +103,7 @@ class ProfileController extends Controller
     public function createToken(Request $request): RedirectResponse
     {
         $user = $request->user();
+        abort_if($request->session()->has('impersonator_id'), 403, 'Tokens can only be created from your own account.');
         $aiAllowed = module_enabled('ai') && $user->can('ai.mcp');
 
         $data = $request->validate([

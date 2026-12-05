@@ -87,8 +87,11 @@ docker compose exec app php artisan module:sync
 # 4. clear caches
 docker compose exec app php artisan optimize:clear
 
-# 5. rebuild CSS/JS (language switcher, trash tabs, etc.)
+# 5. rebuild CSS/JS (language switcher, trash tabs, live tickets, etc.). Never skip this:
+#    PHP/Blade changes work at once, but JS/CSS fixes only reach the browser after a build.
+#    Old built JS = old bugs (e.g. a visitor message missing on the open ticket until reload).
 docker compose run --rm node sh -c "npm install && npm run build"
+docker compose exec app rm -f public/hot   # a leftover Vite dev file makes the browser ignore the build
 
 # 6. restart the background containers so they load the new code
 docker compose restart horizon scheduler reverb
@@ -121,6 +124,8 @@ docker compose exec app php artisan test
       - Gmail / Outlook one-click: System › Integrations › **How to set up** (`INTEGRATIONS.md` §1.1, or §2 for the hub).
       - Agents: a role with `dashboard.view` + `tickets.view/reply/manage` (`INTEGRATIONS.md` §3.1).
       - Website chat: run `php artisan migrate` again if you updated before it existed, then Integrations › Website chat › Set up (`WEBSITE_CHAT.md`).
+      - QA hooks: `php artisan qa:seed` (test data) and `LOADTEST_KEY` (load tests skip rate limits, staging only).
+        `npm run build` (admin JS fixes for live tickets). README_DEVELOPER.md §36; testers use the launchkit-qa-lab repo.
       - Mailbox fix: a refused IMAP login (Gmail does this now and then) is retried instead of "Reconnect needed" at once;
         IMAP checked every 2 min. No migration; `php artisan optimize:clear`. Parked mailboxes heal by themselves within an hour,
         or click Test.
@@ -128,6 +133,15 @@ docker compose exec app php artisan test
         New: WebSockets via Reverb with polling fallback, unseen chat replies emailed after 3 min (needs a real queue),
         "Seen in the chat", per-chat polling limit, reply-time text, `window.LaunchKitChat` JS API (`WEBSITE_CHAT.md` §14, §8).
       - Chat bot: `php artisan migrate`, `npm run build` (admin assets), then Integrations › Website chat › **Bot** (`WEBSITE_CHAT.md` §11). New file `config/chatbot.php`. Live lookups (order status…): `php artisan make:bot-action OrderStatus` (§12).
+      - Access review (before the first client project): no migration, no build; `php artisan optimize:clear`.
+        "Sign in as" no longer sends the user a "new device" email or changes their sign-in history, works for users
+        who must change their password, and can't change their email or create API tokens. Changing your own email on
+        My profile now asks for your password. Extra permissions: only for users you outrank (like Users › Edit).
+        The last active super admin can't remove their own role. Pages: the home page can't be set to Draft, URLs used
+        by other parts of the site (`/account`, `/blog`, `/pricing`…) are refused, renaming a page's URL updates the
+        website menu links, deleting a linked page tells you. Tests: `tests/Feature/AccessReviewTest.php`.
+        Chat widget: text a visitor starts typing right after opening the chat is no longer wiped when the bot menu
+        refreshes on a slow server (`/chat-widget.js`, Ctrl+F5 once).
 14. **Headless (only if the website is a separate Next.js / React app):** add the `FRONTEND_*`, `CORS_ALLOWED_ORIGINS`, `CONTENT_API_CACHE` lines from `.env.example`, then follow `HEADLESS.md`. Test: `curl http://localhost:8080/api/v1/content/site`. Without `FRONTEND_URL` nothing changes.
 15. Going live? Follow `DEPLOY.md` (first install, HTTPS, backups to S3, launch checklist).
 16. Optional demo customers: `docker compose exec app php artisan db:seed --class="App\Modules\Customers\Database\Seeders\CustomerSeeder"`, then sign in at `/account/login` with `demo@customer.test` / `Secret#123`.

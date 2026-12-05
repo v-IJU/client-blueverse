@@ -27,6 +27,7 @@ No Filament, Livewire or Nova: controllers, Blade views and form requests you ca
 | Build a mobile app / frontend against the API | [API_GUIDE.md](API_GUIDE.md) + `/docs/api` |
 | Support tickets from Gmail / Outlook / IMAP, one-click mailbox connect | [INTEGRATIONS.md](INTEGRATIONS.md) |
 | Website chat bubble + chat bot → tickets: setup, how it works, debugging | [WEBSITE_CHAT.md](WEBSITE_CHAT.md) |
+| Starting client projects from LaunchKit and pulling LaunchKit updates into them (GitHub / GitLab) | [CLIENT_PROJECTS.md](CLIENT_PROJECTS.md) |
 | Separate React / Next.js website using LaunchKit as CMS (headless) | [HEADLESS.md](HEADLESS.md) + frontend starter [dhina-tech-launchkit-next](https://github.com/v-IJU/dhina-tech-launchkit-next) |
 | Connect AI clients (MCP), the AI assistant, add AI tools | [AI.md](AI.md) |
 | How SaaS mode works (DNS, SSL, gateways, convert) | [SAAS.md](SAAS.md) |
@@ -423,13 +424,17 @@ To let AI do something new in your module, write one tool class (extend `App\Mod
 ## 9. Tests and code quality
 
 ```bash
-art test                                          # 208 tests
+art test                                          # ~285 tests
 art test --filter=SaasTest                        # one class
 docker compose exec app ./vendor/bin/pint         # code style (fixes files)
 docker compose exec app ./vendor/bin/phpstan analyse --memory-limit=1G    # Larastan
 ```
 
 Every PR must keep all three green (CI checks them).
+
+**Testers** use the separate QA Lab repo (`launchkit-qa-lab`): smoke and browser tests (Playwright), load tests
+(Artillery, e.g. 100 visitors using the bot at once), reports and a tester guide. It works for any Laravel project.
+On staging: `LOADTEST_KEY=…` in `.env` and `art qa:seed` for test data (README_DEVELOPER.md §36).
 
 ---
 

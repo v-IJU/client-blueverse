@@ -84,6 +84,11 @@ class UserRequest extends FormRequest
             if ($target instanceof User && $target->is($this->user()) && $this->input('status') !== 'active') {
                 $validator->errors()->add('status', 'You cannot deactivate your own account.');
             }
+            // Never leave the site without an active super admin (nobody could give the role back).
+            if ($target instanceof User && $target->isSuperAdmin() && ($role !== $super || $this->input('status') !== 'active')
+                && User::role($super)->where('status', 'active')->whereKeyNot($target->getKey())->doesntExist()) {
+                $validator->errors()->add('role', 'This is the only active super admin. Make someone else super admin first.');
+            }
         }];
     }
 }

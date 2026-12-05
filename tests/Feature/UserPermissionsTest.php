@@ -47,24 +47,28 @@ class UserPermissionsTest extends TestCase
         $hr = Role::create(['name' => 'hr', 'guard_name' => 'web', 'display_name' => 'HR']);
         $hr->givePermissionTo(['dashboard.view', 'users.view', 'users.edit', 'users.permissions', 'faqs.delete']);
         $actor = User::factory()->create(['status' => 'active'])->assignRole('hr');
-        $editor = $this->userWithRole('editor');
-        $editor->givePermissionTo('settings.view'); // given earlier by a super admin
+        $staff = Role::create(['name' => 'staff', 'guard_name' => 'web', 'display_name' => 'Staff']);
+        $staff->givePermissionTo(['dashboard.view']);
+        $junior = $this->userWithRole('staff');
         $this->actingAs($actor, 'web');
 
         // customers.view: HR doesn't have it → ignored. faqs.delete: HR has it → granted.
-        // settings.view: HR can't manage it → kept even though it wasn't ticked.
-        $this->put(route('admin.users.permissions.update', $editor), ['permissions' => ['customers.view', 'faqs.delete']]);
-        $editor = $editor->fresh();
-        $this->assertTrue($editor->hasDirectPermission('faqs.delete'));
-        $this->assertFalse($editor->hasDirectPermission('customers.view'));
-        $this->assertTrue($editor->hasDirectPermission('settings.view'));
+        $this->put(route('admin.users.permissions.update', $junior), ['permissions' => ['customers.view', 'faqs.delete']]);
+        $junior = $junior->fresh();
+        $this->assertTrue($junior->hasDirectPermission('faqs.delete'));
+        $this->assertFalse($junior->hasDirectPermission('customers.view'));
+
+        // Someone with permissions HR doesn't have (an editor) is off limits, like on Users > Edit.
+        $editor = $this->userWithRole('editor');
+        $this->get(route('admin.users.permissions', $editor))->assertForbidden();
+        $this->put(route('admin.users.permissions.update', $editor), ['permissions' => ['faqs.delete']])->assertForbidden();
 
         // Not your own, not a super admin.
         $this->put(route('admin.users.permissions.update', $actor), ['permissions' => ['faqs.delete']])->assertForbidden();
         $this->put(route('admin.users.permissions.update', $this->superAdmin()), ['permissions' => []])->assertStatus(422);
 
         // Without users.permissions the page is closed.
-        $this->actingAs($editor, 'web');
+        $this->actingAs($junior, 'web');
         $this->get(route('admin.users.permissions', $actor))->assertForbidden();
     }
 

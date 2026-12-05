@@ -23,6 +23,7 @@ async function refreshBadge() {
     } catch { /* offline: next time */ }
 }
 
+// null = never checked: the first answer always replaces the list (it may have changed since the page was rendered).
 let listKey = null;
 async function refreshList() {
     if (!list || document.hidden) return;
@@ -60,6 +61,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) onCh
 window.addEventListener('DOMContentLoaded', () => {
     if (!channelName || !window.Echo) return;
     const channel = window.Echo.private(channelName).listen('.ticket.updated', onChange);
-    channel.subscribed?.(() => { socket = true; schedule(); });
+    // Check once more when the socket is ready (changes between page load and subscription).
+    channel.subscribed?.(() => { socket = true; schedule(); onChange(); });
     channel.error?.(() => { socket = false; schedule(); });
 });

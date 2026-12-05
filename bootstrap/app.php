@@ -13,6 +13,7 @@ use App\Http\Middleware\IdentifyTenant;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetWebsiteLocale;
 use App\Http\Middleware\StagingLock;
+use App\Http\Middleware\ThrottleRequestsUnlessLoadTest;
 use App\Http\Middleware\WebsiteMaintenance;
 use App\Modules\Customers\Http\Middleware\CustomerAccountsEnabled;
 use App\Modules\Customers\Http\Middleware\CustomerApiAccess;
@@ -57,6 +58,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [IdentifyTenant::class, ForceJsonResponse::class]);
 
         $middleware->alias([
+            // Same as Laravel's, but load-test requests (X-Load-Test-Key, staging only) skip it.
+            'throttle' => ThrottleRequestsUnlessLoadTest::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,

@@ -32,8 +32,9 @@ class LoginRecorder
             return;
         }
 
-        // Your staff opening a tenant from the SaaS console is not the owner signing in.
-        if (! $event->user instanceof User || session('saas_impersonation')) {
+        // Your staff opening a tenant from the SaaS console, or "Sign in as" (and back), is not the owner signing in:
+        // no history line, no "new device" email to the person being viewed.
+        if (! $event->user instanceof User || session('saas_impersonation') || self::switchingAccounts()) {
             return;
         }
 
@@ -48,6 +49,12 @@ class LoginRecorder
         if ($isNew && setting('notify_new_device', true)) {
             $user->notify(new NewDeviceSignIn($record));
         }
+    }
+
+    /** True while an admin starts or ends "Sign in as" (Users > Sign in as). */
+    public static function switchingAccounts(): bool
+    {
+        return session()->has('impersonator_id') || session()->has('impersonation_ending');
     }
 
     public function failed(Failed $event): void

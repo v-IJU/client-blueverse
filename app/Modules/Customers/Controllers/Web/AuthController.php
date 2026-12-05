@@ -120,6 +120,7 @@ class AuthController extends Controller
     {
         // Only the customer guard: a staff session in the same browser stays signed in.
         Auth::guard('customer')->logout();
+        $request->session()->forget('customer_impersonated_by');
         $request->session()->regenerateToken();
 
         return redirect('/')->with('success', __('You have been signed out.'));

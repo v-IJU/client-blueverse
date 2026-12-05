@@ -411,7 +411,9 @@
                 if (!r.ok || !r.json.data || busy || state.mode === 'handoff') return;
                 state.bot.reply = r.json.data;
                 save();
-                render();
+                // Never redraw under a visitor who already started typing (slow server: the answer comes late).
+                var typing = Array.prototype.some.call(form.querySelectorAll('input:not(.hp), textarea'), function (i) { return i.value.trim() !== ''; });
+                if (!typing) render();
             })
             .catch(function () { /* offline: keep what we have */ });
     }

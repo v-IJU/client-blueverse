@@ -43,6 +43,7 @@ class UserPermissionController extends Controller implements HasMiddleware
 
     public function edit(Request $request, User $user, MenuService $menus): View
     {
+        $this->guard($request, $user);
         $user->load('roles.permissions', 'permissions');
         $fromRoles = $user->getPermissionsViaRoles()->pluck('name')->unique()->values()->all();
 
@@ -63,6 +64,7 @@ class UserPermissionController extends Controller implements HasMiddleware
     {
         abort_if($user->isSuperAdmin(), 422, 'Super admins pass every permission check already.');
         abort_if($user->is($request->user()), 403, 'You cannot change your own permissions.');
+        $this->guard($request, $user);
 
         $data = $request->validate(['permissions' => ['array'], 'permissions.*' => ['string', 'max:100']]);
 
@@ -88,6 +90,13 @@ class UserPermissionController extends Controller implements HasMiddleware
 
         return redirect()->route('admin.users.permissions', $user)
             ->with('success', count($final) ? "{$user->name} now has ".count($final).' extra permission(s) on top of their roles.' : "{$user->name} has only the permissions of their roles.");
+    }
+
+    /** Same rule as editing the user: not someone who has permissions you don't have. */
+    private function guard(Request $request, User $user): void
+    {
+        abort_unless($request->user()->canManage($user) || $user->is($request->user()), 403,
+            'This account has permissions you don\'t have, so you can\'t change its permissions.');
     }
 
     /**

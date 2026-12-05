@@ -130,7 +130,8 @@ document.querySelectorAll('[data-scroll-bottom]').forEach((el) => { el.scrollTop
 // ([data-live-channel]) it refreshes the moment something changes and checks every 30 s as a safety net.
 // Unchanged checks are cheap: the page sends its key and the server skips rendering.
 document.querySelectorAll('[data-live-thread]').forEach((thread) => {
-    let key = null;
+    // The key of what the server rendered: if the first check differs, the change is shown at once.
+    let key = thread.dataset.liveKey || null;
     let timer = null;
     let socket = false;
     const status = document.querySelector('[data-visitor-status]');
@@ -165,7 +166,9 @@ document.querySelectorAll('[data-live-thread]').forEach((thread) => {
         const name = thread.dataset.liveChannel;
         if (!name || !window.Echo) return;
         const channel = window.Echo.private(name).listen('.ticket.updated', tick);
-        channel.subscribed?.(() => { socket = true; schedule(); });
+        // Check once more when the socket is ready: a message that arrived between page load and
+        // subscription would otherwise wait for the 30 s safety-net check.
+        channel.subscribed?.(() => { socket = true; schedule(); tick(); });
         channel.error?.(() => { socket = false; schedule(); });
         window.Echo.connector?.pusher?.connection?.bind('state_change', ({ current }) => {
             socket = current === 'connected' && socket;

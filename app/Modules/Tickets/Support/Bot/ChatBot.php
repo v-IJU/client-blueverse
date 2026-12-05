@@ -82,14 +82,16 @@ class ChatBot
         }
 
         $best = $results[0];
-        if ($best['score'] >= (float) config('chatbot.search.confident', 0.6) || count($results) === 1) {
+        // Only a confident match is answered directly. A weak one (e.g. "can I pay with bitcoin" matching
+        // only "pay") is offered as a suggestion, so the bot never answers a different question.
+        if ($best['score'] >= (float) config('chatbot.search.confident', 0.6)) {
             $reply = self::faq($best['faq']->id);
             $reply['text'] = $best['faq']->question."\n\n".$reply['text'];
 
             return $reply;
         }
 
-        return self::reply("Here's what I found. Which one matches your question?", [
+        return self::reply(count($results) === 1 ? 'Is this what you mean?' : "Here's what I found. Which one matches your question?", [
             ...array_map(fn ($r) => ['id' => 'f:'.$r['faq']->id, 'label' => Str::limit($r['faq']->question, 70)], $results),
             ['id' => 'handoff', 'label' => '💬 None of these: talk to a person'],
         ], input: ['type' => 'search']);
