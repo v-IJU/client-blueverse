@@ -7,7 +7,7 @@ Works the same whether the client repo is on GitHub or GitLab.
 ```
 LaunchKit (GitHub, private) = "upstream"   ← features & fixes are built here, released as tags v1.3.1, v1.4.0…
         │  git fetch + git merge <tag>   (only when YOU decide a client needs it)
-        ├──▶ client-blueverse   (GitHub)  = "origin" of that project
+        ├──▶ client-acme        (GitHub)  = "origin" of that project
         ├──▶ client-florist     (GitHub)
         └──▶ client-school      (GitLab)
 ```
@@ -69,7 +69,7 @@ git push origin main --tags
 
 | `.env`                 | LaunchKit   | Client 1    | Client 2  | Client 3 |
 | ---------------------- | ----------- | ----------- | --------- | -------- |
-| `COMPOSE_PROJECT_NAME` | `launchkit` | `blueverse` | `florist` | `school` |
+| `COMPOSE_PROJECT_NAME` | `launchkit` | `acme` | `florist` | `school` |
 | `APP_PORT`             | 8090        | 8100        | 8110      | 8120     |
 | `REVERB_PORT`          | 8091        | 8101        | 8111      | 8121     |
 | `FORWARD_DB_PORT`      | 3307        | 3317        | 3327      | 3337     |
@@ -82,7 +82,7 @@ git push origin main --tags
 ## 1. Create the client repo on GitHub or GitLab
 
 Create a **private, empty** repository: no README, no .gitignore, no licence (otherwise the first push is
-refused). Example: `https://github.com/v-IJU/client-blueverse.git`.
+refused). Example: `https://github.com/v-IJU/client-acme.git`.
 
 ---
 
@@ -406,7 +406,7 @@ Keep one table (here, a sheet or your project tool) so you always know who is on
 
 | Client    | Repo             | Host   | LaunchKit version | Last updated | Ports | Client-only packages | `CLIENT(` changes | Notes                                 |
 | --------- | ---------------- | ------ | ----------------- | ------------ | ----- | -------------------- | ----------------- | ------------------------------------- |
-| Blueverse | client-blueverse | GitHub | v1.3.1            | 2026-12-05   | 8100  | -                    | 0                 | Admin panel only; website modules off |
+| Acme Corp | client-acme | GitHub | v1.3.1            | 2026-12-05   | 8100  | -                    | 0                 | Admin panel only; website modules off |
 
 ---
 
