@@ -17,7 +17,7 @@ use RuntimeException;
 
 /**
  * The install's side of the Connect Hub. Same code for both cases:
- *   remote: INTEGRATIONS_HUB_URL set → the central hub (connect.dhinatech.com) does the OAuth
+ *   remote: INTEGRATIONS_HUB_URL set → the central hub (e.g. connect.example.com) does the OAuth
  *   local:  this app has its own provider keys → it is its own hub
  */
 class HubClient

@@ -18,7 +18,7 @@ use Spatie\Permission\Models\Role;
 /**
  * php artisan qa:seed: the same known test data on every staging / tester machine, so test cases
  * can say "log in as qa.agent1" or "ask the bot about refunds". Safe to run again (updates, never
- * duplicates). Used by the QA Lab (launchkit-qa-lab). Refuses to run in production without --force.
+ * duplicates). Used by the QA lab. Refuses to run in production without --force.
  */
 class QaSeedCommand extends Command
 {

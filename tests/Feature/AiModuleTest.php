@@ -97,7 +97,7 @@ class AiModuleTest extends TestCase
         $this->settings(['ai_mcp_enabled' => true]);
 
         $this->rpc($full, 'initialize', ['protocolVersion' => '2025-06-18', 'capabilities' => (object) [], 'clientInfo' => ['name' => 'test', 'version' => '1']])
-            ->assertOk()->assertJsonPath('result.serverInfo.name', 'LaunchKit Site');
+            ->assertOk()->assertJsonPath('result.serverInfo.name', 'Site');
 
         $tools = collect($this->rpc($full, 'tools/list')->assertOk()->json('result.tools'))->pluck('name')->all();
         $this->assertEqualsCanonicalizing(['site-overview', 'search-content', 'list-enquiries', 'create-blog-draft'], $tools);

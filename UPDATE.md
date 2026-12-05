@@ -142,6 +142,10 @@ docker compose exec app php artisan test
         website menu links, deleting a linked page tells you. Tests: `tests/Feature/AccessReviewTest.php`.
         Chat widget: text a visitor starts typing right after opening the chat is no longer wiped when the bot menu
         refreshes on a slow server (`/chat-widget.js`, Ctrl+F5 once).
+      - **No company name in the code:** Dhina / dhinatech.com removed from code, comments, test data and
+        `composer.json` (`company/app`); the chat widget's JS API `window.LaunchKitChat` is now `window.SiteChat`.
+        `README_DEVELOPER.md`, `README_SAAS.md`, `HEADLESS.md` have no company name or repo links.
+        `tests/Unit/.gitkeep` added (fresh clones could not run the tests). `php artisan optimize:clear`, Ctrl+F5 once.
 14. **Headless (only if the website is a separate Next.js / React app):** add the `FRONTEND_*`, `CORS_ALLOWED_ORIGINS`, `CONTENT_API_CACHE` lines from `.env.example`, then follow `HEADLESS.md`. Test: `curl http://localhost:8080/api/v1/content/site`. Without `FRONTEND_URL` nothing changes.
 15. Going live? Follow `DEPLOY.md` (first install, HTTPS, backups to S3, launch checklist).
 16. Optional demo customers: `docker compose exec app php artisan db:seed --class="App\Modules\Customers\Database\Seeders\CustomerSeeder"`, then sign in at `/account/login` with `demo@customer.test` / `Secret#123`.

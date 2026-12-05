@@ -182,10 +182,10 @@ class IntegrationsTicketsTest extends TestCase
 
     public function test_install_side_uses_remote_hub_with_signed_calls(): void
     {
-        config(['integrations.hub' => ['url' => 'https://connect.dhina.test', 'install_id' => 'acme-1', 'secret' => 's3cret', 'timeout' => 5]]);
+        config(['integrations.hub' => ['url' => 'https://connect.example.test', 'install_id' => 'acme-1', 'secret' => 's3cret', 'timeout' => 5]]);
         $integration = $this->mailbox();
 
-        Http::fake(['connect.dhina.test/api/integrations-hub/token' => Http::sequence()
+        Http::fake(['connect.example.test/api/integrations-hub/token' => Http::sequence()
             ->push(['access_token' => 'from-hub', 'expires_in' => 3500])
             ->push(['message' => 'Access removed'], 410)]);
         $this->assertSame('from-hub', HubClient::accessToken($integration));
@@ -194,7 +194,7 @@ class IntegrationsTicketsTest extends TestCase
         Http::assertSent(fn (HttpRequest $r) => $r->hasHeader('X-Hub-Signature') && $r->header('X-Hub-Install')[0] === 'acme-1');
 
         $url = HubClient::connectUrl('google', 'https://acme.test/admin/integrations/callback', 'n1');
-        $this->assertStringStartsWith('https://connect.dhina.test/integrations-hub/connect?t=', $url);
+        $this->assertStringStartsWith('https://connect.example.test/integrations-hub/connect?t=', $url);
 
         Cache::flush();
         $this->expectException(ReconnectRequired::class);
@@ -203,10 +203,10 @@ class IntegrationsTicketsTest extends TestCase
 
     public function test_hub_install_command_prints_env_lines(): void
     {
-        config(['integrations.hub_server' => true, 'app.url' => 'https://connect.dhina.test']);
+        config(['integrations.hub_server' => true, 'app.url' => 'https://connect.example.test']);
         Artisan::call('integrations:hub-install', ['name' => 'Acme Pvt Ltd', 'urls' => ['https://acme.test']]);
         $out = Artisan::output();
-        $this->assertStringContainsString('INTEGRATIONS_HUB_URL=https://connect.dhina.test', $out);
+        $this->assertStringContainsString('INTEGRATIONS_HUB_URL=https://connect.example.test', $out);
         $this->assertMatchesRegularExpression('/INTEGRATIONS_HUB_INSTALL_ID=acme-pvt-ltd-\w{6}/', $out);
         $this->assertSame(['acme.test'], HubInstall::query()->sole()->allowed_hosts);
     }
@@ -289,8 +289,8 @@ class IntegrationsTicketsTest extends TestCase
 
         // Token gone at the hub → "Reconnect needed", and no more fetching until then
         Cache::flush();
-        config(['integrations.hub' => ['url' => 'https://connect.dhina.test', 'install_id' => 'a', 'secret' => 's', 'timeout' => 5]]);
-        Http::fake(['connect.dhina.test/*' => Http::response(['message' => 'Access removed'], 410)]);
+        config(['integrations.hub' => ['url' => 'https://connect.example.test', 'install_id' => 'a', 'secret' => 's', 'timeout' => 5]]);
+        Http::fake(['connect.example.test/*' => Http::response(['message' => 'Access removed'], 410)]);
         (new FetchMailbox($integration->id))->handle(app(InboundProcessor::class));
         $this->assertSame(Integration::RECONNECT, $integration->fresh()->status);
 

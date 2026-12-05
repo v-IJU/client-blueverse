@@ -1,18 +1,18 @@
 /*!
- * LaunchKit website chat widget. Served at /chat-widget.js. Every chat becomes a ticket.
+ * Website chat widget. Served at /chat-widget.js. Every chat becomes a ticket.
  *
  * This site:          added automatically when Website chat is on (Integrations).
  * Other site/Next.js: <script src="https://api.client.com/chat-widget.js" defer></script>
- *                     (that domain must be in CORS_ALLOWED_ORIGINS of LaunchKit).
+ *                     (that domain must be in CORS_ALLOWED_ORIGINS of this app).
  *
  * Bot (Integrations › Website chat › Bot): buttons, FAQ search and lookups answer first; "Talk to a
  * person" starts a real chat with the bot conversation attached. Per-page menus:
  *   <script src=".../chat-widget.js" data-context="school-12" defer></script>
  *
  * Next.js / SPA (one script in the layout, context per route):
- *   window.LaunchKitChat.setContext('school-12'); window.LaunchKitChat.open(); .close()
+ *   window.SiteChat.setContext('school-12'); window.SiteChat.open(); .close()
  *
- * Realtime: polls every 4 s (open) / 30 s. When LaunchKit runs Reverb (BROADCAST_CONNECTION=reverb),
+ * Realtime: polls every 4 s (open) / 30 s. When the app runs Reverb (BROADCAST_CONNECTION=reverb),
  * it also listens on a WebSocket and polls only every 30 s as a safety net (WEBSITE_CHAT.md §14).
  *
  * No framework, no cookies. The visitor's chat token lives in localStorage. Everything shown is
@@ -464,7 +464,7 @@
         var looking = open && !document.hidden;
         if (looking) {
             state.seen = state.lastId;
-            // Tell LaunchKit straight away that the reply was seen (they may close the tab soon).
+            // Tell the server straight away that the reply was seen (they may close the tab soon).
             if (fresh.some(function (m) { return m.from === 'agent'; })) setTimeout(poll, 300);
         }
         var unread = state.messages.filter(function (m) { return m.id > (state.seen || 0) && m.from === 'agent'; }).length;
@@ -596,7 +596,7 @@
     });
 
     // For single-page sites (Next.js): one script in the layout, menu context per route.
-    window.LaunchKitChat = {
+    window.SiteChat = {
         open: function () { if (panel) toggle(true); else openWhenReady = true; },
         close: function () { if (panel) toggle(false); openWhenReady = false; },
         setContext: function (value) {

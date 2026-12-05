@@ -289,9 +289,9 @@ All text is plain text.
 - **Phones**: full-width panel, `100dvh` height (keyboard-safe), 16px inputs (iOS doesn't zoom).
 - **JavaScript API** (single-page sites, e.g. Next.js, one script in the layout):
   ```js
-  window.LaunchKitChat.setContext('school-12');   // bot menu for this route ('' = default)
-  window.LaunchKitChat.open();                     // e.g. from a "Chat with us" button
-  window.LaunchKitChat.close();
+  window.SiteChat.setContext('school-12');   // bot menu for this route ('' = default)
+  window.SiteChat.open();                     // e.g. from a "Chat with us" button
+  window.SiteChat.close();
   ```
   Next.js, a client component placed in a route's page:
   ```tsx
@@ -299,8 +299,8 @@ All text is plain text.
   import { useEffect } from 'react';
   export function ChatContext({ value }: { value: string }) {
     useEffect(() => {
-      (window as any).LaunchKitChat?.setContext(value);
-      return () => (window as any).LaunchKitChat?.setContext('');
+      (window as any).SiteChat?.setContext(value);
+      return () => (window as any).SiteChat?.setContext('');
     }, [value]);
     return null;
   }

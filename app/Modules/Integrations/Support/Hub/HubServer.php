@@ -188,7 +188,7 @@ class HubServer
         }
         $install = HubInstall::query()->where('install_id', $installId)->where('is_active', true)->first();
         if (! $install) {
-            throw new RuntimeException('Unknown install. Ask Dhina Technologies to register this site on the Connect Hub.');
+            throw new RuntimeException('Unknown install. Ask the hub administrator to register this site on the Connect Hub.');
         }
 
         return $install;

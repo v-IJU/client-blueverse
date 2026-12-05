@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
  * Load tests from one machine look like one visitor (one IP), so rate limits would block them and
  * the report would show fake errors. A request with the secret header X-Load-Test-Key skips rate
  * limits. Off unless LOADTEST_KEY is set (32+ characters), and never in production unless
- * LOADTEST_ALLOW_PRODUCTION=true. QA Lab: launchkit-qa-lab, docs/ADD_A_PROJECT.md.
+ * LOADTEST_ALLOW_PRODUCTION=true. Used by the QA lab load tests.
  */
 class LoadTest
 {

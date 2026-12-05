@@ -1748,7 +1748,7 @@ class FaqsImport extends ModuleImport
 | Validation | Laravel rules per row, automatic | Yours: check rows, `$this->skip($line, 'reason', $row)` |
 | Queries | a few per row | yours: `whereIn()`, one `update()` / `insertOrIgnore()` / `upsert()` for many rows |
 | Best for | CRUD: FAQs, users, customers, products with a lookup or two | Big lists, matching against other tables: tags by product name, price lists, stock sync, subscribers |
-| In LaunchKit | FAQs, Sliders, Services, Testimonials, Users, Customers, generated modules | **Subscribers** (`app/Modules/Inbox/Imports/SubscribersImport.php`) |
+| Included | FAQs, Sliders, Services, Testimonials, Users, Customers, generated modules | **Subscribers** (`app/Modules/Inbox/Imports/SubscribersImport.php`) |
 
 Both share the rest: progress bar, Recent imports, result page, skipped rows download, notification, "only check", background job for big files, the same controller code.
 
@@ -1884,7 +1884,7 @@ class FaqsExport extends ModuleExport
 | Models, Gate, Cache, Timeline | Models loaded, permission checks, cache hits, where time went |
 
 - `.env`: `DEBUGBAR_ENABLED=` (empty = follows APP_DEBUG; `false` hides it), `DEBUGBAR_EDITOR=vscode`.
-- Docker: to open files from the bar, set `DEBUGBAR_REMOTE_SITES_PATH=/var/www/html` and `DEBUGBAR_LOCAL_SITES_PATH=D:/launchkit-single/launchkit-single` (your project folder).
+- Docker: to open files from the bar, set `DEBUGBAR_REMOTE_SITES_PATH=/var/www/html` and `DEBUGBAR_LOCAL_SITES_PATH=D:/projects/my-app` (your project folder).
 - Not on `/api/*`, `/mcp`, `/horizon`, `/docs` (`config/debugbar.php` → `except`).
 - Production never has it: the Docker image runs `composer install --no-dev`. Never set `APP_DEBUG=true` on a live server.
 
@@ -2565,8 +2565,8 @@ provider; anything automated (Auto-Submitted, bulk, bounces) is never answered.
 
 ## 36. Testing: QA hooks and the QA Lab
 
-Testers use the separate **LaunchKit QA Lab** repo (`launchkit-qa-lab`): smoke, browser (Playwright), load
-(Artillery, incl. 100+ bot users with WebSockets), reports. It works for any Laravel project. LaunchKit adds two hooks:
+Testers use the separate **QA lab** repo: smoke, browser (Playwright), load
+(Artillery, incl. 100+ bot users with WebSockets), reports. It works for any Laravel project. This app adds two hooks:
 
 | Hook | What | Where |
 |---|---|---|

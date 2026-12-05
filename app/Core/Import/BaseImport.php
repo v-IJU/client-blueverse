@@ -14,7 +14,7 @@ use Maatwebsite\Excel\Events\AfterImport;
 use Maatwebsite\Excel\Events\ImportFailed;
 
 /**
- * What every LaunchKit import shares: heading row, chunk reading, and the bookkeeping in import_runs
+ * What every import shares: heading row, chunk reading, and the bookkeeping in import_runs
  * (progress, created / updated / failed counts, skipped rows with the reason, done / failed status).
  *
  * Don't extend this directly. Pick one:

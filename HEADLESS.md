@@ -1,13 +1,13 @@
-# Headless: LaunchKit as CMS + API for a separate website
+# Headless: this app as CMS + API for a separate website
 
 Use this when the client's public website is built separately (Next.js / React on `client.com`)
-and LaunchKit runs only the admin panel and the API (`api.client.com`).
+and the backend runs only the admin panel and the API (`api.client.com`).
 
 ```
  Visitors ──▶ client.com (Next.js, Amplify / Vercel)
                  │  server-side fetch, cached by tags
                  ▼
-             api.client.com (LaunchKit) ── /api/v1/content/…    pages, blog, menus, settings
+             api.client.com (backend) ── /api/v1/content/…    pages, blog, menus, settings
                  │                       ── /api/v1/shop/…       customer accounts (optional)
                  │  content saved in the admin
                  └──▶ POST client.com/api/revalidate {tags}  →  Next.js refreshes only those pages
@@ -15,8 +15,8 @@ and LaunchKit runs only the admin panel and the API (`api.client.com`).
 
 | Part | Repo |
 |---|---|
-| Backend: admin panel + API (this repo) | `dhina-tech-launchkit-l13` |
-| Frontend: Next.js website starter | [`dhina-tech-launchkit-next`](https://github.com/v-IJU/dhina-tech-launchkit-next) |
+| Backend: admin panel + API | this repo |
+| Frontend: Next.js website | its own repo, created from the team's Next.js starter |
 
 Staff still edit everything in the admin panel: pages (page builder), blog, sliders, services,
 testimonials, FAQs, menus, settings. Enquiries and subscribers from the new website land in the
@@ -24,7 +24,7 @@ same Inbox.
 
 ---
 
-## 1. Backend setup (LaunchKit)
+## 1. Backend setup (backend)
 
 `.env` on `api.client.com`:
 
@@ -44,7 +44,7 @@ Then `php artisan config:cache` (deploy.sh does it), and when the new website is
 | Setting | What it does |
 |---|---|
 | `FRONTEND_URL` | Customer emails (reset password, welcome, email confirmed) link to the frontend. CORS default. |
-| `FRONTEND_REVALIDATE_URL` + `_SECRET` | After a save in the admin, LaunchKit tells the frontend which content changed. |
+| `FRONTEND_REVALIDATE_URL` + `_SECRET` | After a save in the admin, the backend tells the frontend which content changed. |
 | `CORS_ALLOWED_ORIGINS` | Browsers on these domains may call the API (contact form, customer login). |
 | `CONTENT_API_CACHE` | Seconds the API keeps each response in Redis. Saving content clears it at once. |
 | Headless switch | Pages on `api.client.com` 301 to the same path on `client.com`; robots.txt blocks indexing of the API domain. Admin, API and signed-in staff are not affected. |
@@ -74,7 +74,7 @@ Base: `https://api.client.com/api/v1/content`. No token. JSON. Full reference wi
 | POST | `/contact` | `{name, email, phone?, subject?, message, page?}` → 201 | – |
 | POST | `/newsletter` | `{email}` → 201 | – |
 | GET | `/chat/config` | website chat on/off, title, greeting, colour | – |
-| POST | `/chat/start`, GET/POST `/chat/messages` | website chat (header `X-Chat-Token`); easiest via `<script src="{LaunchKit}/chat-widget.js">` | – |
+| POST | `/chat/start`, GET/POST `/chat/messages` | website chat (header `X-Chat-Token`); easiest via `<script src="{APP_URL}/chat-widget.js">` | – |
 
 - **Language**: `?lang=ta` or the `Accept-Language` header (languages enabled in Settings → Languages).
   Falls back to the main language when a page has no translation.
@@ -111,20 +111,20 @@ Block types: `hero`, `text`, `image_text`, `features`, `stats`, `testimonials`, 
 the page builder; the extra key (`slides`, `services`, `items`, `faqs`, `posts`, `testimonials`,
 `images`, `form`) holds the content the block shows, so one request renders the whole page.
 
-HTML fields (`text.body`, post `content`, FAQ answers) are already sanitised by LaunchKit
+HTML fields (`text.body`, post `content`, FAQ answers) are already sanitised by the backend
 (HTMLPurifier on save), so rendering them with `dangerouslySetInnerHTML` is safe.
 
 ---
 
 ## 3. Frontend: the Next.js starter
 
-Start every headless client website from **[dhina-tech-launchkit-next](https://github.com/v-IJU/dhina-tech-launchkit-next)** (Next.js 16, React 19,
+Start every headless website from the team's **Next.js starter** (Next.js 16, React 19,
 Tailwind 4). It already uses every endpoint above: all 12 blocks, blog, menus, contact and newsletter,
 customer accounts (sign-in with 2FA, profile, addresses, password, delete), sitemap, robots, the
 revalidate webhook, plus Docker and Amplify configs. Its README covers the code in detail.
 
 ```bash
-git clone https://github.com/v-IJU/dhina-tech-launchkit-next.git client-web && cd client-web
+git clone <nextjs-starter-repo-url> client-web && cd client-web
 cp .env.example .env.local
 npm install && npm run dev            # http://localhost:3000
 ```
@@ -132,8 +132,8 @@ npm install && npm run dev            # http://localhost:3000
 `.env.local`:
 
 ```dotenv
-LAUNCHKIT_URL=http://localhost:8080             # LaunchKit, used by the Next.js server
-NEXT_PUBLIC_LAUNCHKIT_URL=http://localhost:8080 # LaunchKit, used by the browser (forms)
+LAUNCHKIT_URL=http://localhost:8080             # the backend, used by the Next.js server
+NEXT_PUBLIC_LAUNCHKIT_URL=http://localhost:8080 # the backend, used by the browser (forms)
 LAUNCHKIT_KEY=<same value as FRONTEND_REVALIDATE_SECRET>
 SITE_URL=http://localhost:3000
 ```
@@ -145,10 +145,10 @@ Where the API calls are written in the frontend:
 | `lib/content.ts` | Content API `/api/v1/content/…`, cached with tags (`getPage`, `getPosts`, `getSite`…) | server |
 | `lib/shop.ts` + `actions/*.ts` | Customer API `/api/v1/shop/…` with the token from an httpOnly cookie | server |
 | `lib/browser-api.ts` | `POST /content/contact`, `/content/newsletter` | browser (needs CORS) |
-| `app/api/revalidate/route.ts` | the webhook LaunchKit calls → `revalidateTag(tag, { expire: 0 })` | server |
+| `app/api/revalidate/route.ts` | the webhook the backend calls → `revalidateTag(tag, { expire: 0 })` | server |
 
 **`LAUNCHKIT_KEY` = `FRONTEND_REVALIDATE_SECRET`**: one random value (`openssl rand -hex 32`) in both
-apps. It has two uses: it proves revalidate calls really come from LaunchKit (`X-Revalidate-Secret`), and
+apps. It has two uses: it proves revalidate calls really come from the backend (`X-Revalidate-Secret`), and
 it lets the Next.js server skip the 120/min rate limit (`X-Frontend-Key`). Keep it server-side only
 (never `NEXT_PUBLIC_`), and use a different value per environment.
 
@@ -160,8 +160,8 @@ If the website has sign-in (Customers module), use the customer API `/api/v1/sho
 
 - Call the token endpoint from a **Next.js route handler / server action**, and keep the token in an
   **httpOnly, Secure, SameSite=Lax cookie**. Never store it in localStorage.
-- Server components read the cookie and call LaunchKit with `Authorization: Bearer <token>`.
-- The frontend needs these pages, because LaunchKit's emails link to them when `FRONTEND_URL` is set:
+- Server components read the cookie and call the backend with `Authorization: Bearer <token>`.
+- The frontend needs these pages, because the backend's emails link to them when `FRONTEND_URL` is set:
   - `/reset-password?token=…&email=…` → POST `auth/reset-password`
   - `/account` (welcome email; after email confirmation: `/account?verified=1`)
 - The email-confirmation link itself stays on `api.client.com` (it checks the signature there),
@@ -172,20 +172,20 @@ If the website has sign-in (Customers module), use the customer API `/api/v1/sho
 ## 5. Deploy
 
 - **Frontend**: AWS Amplify Hosting (or Vercel), SSR. Env vars from §3. Domain `client.com`.
-- **LaunchKit**: as usual (DEPLOY.md) on `api.client.com`. Images: keep `/storage` public, or use S3 +
+- **the backend**: as usual (DEPLOY.md) on `api.client.com`. Images: keep `/storage` public, or use S3 +
   CloudFront (`UPLOADS_DISK=s3`) and allow that host in `next.config.js` → `images.remotePatterns`.
 - **Staging**: the staging frontend points at the staging API (`.env.staging.example`).
   `STAGING_BASIC_AUTH` locks the website pages and admin, never `/api`, so the staging frontend can still fetch.
 - After go-live: Settings → Headless → switch on the redirect, so old links and Google results move
   to `client.com` with a 301.
 
-## 6. Local setup and testing (LaunchKit in Docker, Next.js on your PC)
+## 6. Local setup and testing (the backend in Docker, Next.js on your PC)
 
 **The Docker gotcha.** Inside a container, `localhost` is the container itself, not your PC. So
-LaunchKit (in Docker) must call Next.js (on your PC) at **`host.docker.internal`**. Using
+the backend (in Docker) must call Next.js (on your PC) at **`host.docker.internal`**. Using
 `localhost:3000` gives `cURL error 7: Failed to connect to localhost port 3000` in the error log.
 
-LaunchKit `.env`:
+the backend `.env`:
 
 ```dotenv
 FRONTEND_URL=http://localhost:3000                                  # links in emails (your browser opens them)
@@ -195,7 +195,7 @@ CORS_ALLOWED_ORIGINS=http://localhost:3000
 ```
 
 ```bash
-# run in the LaunchKit folder (where compose.yaml is)
+# run in the the backend folder (where compose.yaml is)
 docker compose exec app php artisan config:clear
 docker compose exec app php artisan horizon:terminate     # workers keep the old .env until restarted
 ```
@@ -212,7 +212,7 @@ npm run build && npm start
 2. Webhook and secret (from Git Bash):
    `curl -X POST http://localhost:3000/api/revalidate -H "X-Revalidate-Secret: <secret>" -H "Content-Type: application/json" -d '{"tags":["content"]}'`
    returns `{"revalidated":["content"],…}`. A wrong secret returns 401.
-3. Docker can reach Next.js (run from the LaunchKit folder):
+3. Docker can reach Next.js (run from the the backend folder):
    `docker compose exec app curl -s -X POST http://host.docker.internal:3000/api/revalidate -H "X-Revalidate-Secret: <secret>" -H "Content-Type: application/json" -d '{"tags":["content"]}'`
 4. Full test: change the home hero heading in Admin → Pages and save. About 5 s later Horizon → Completed
    Jobs shows `RevalidateFrontend`, and refreshing `localhost:3000` shows the new heading.
@@ -227,7 +227,7 @@ curl -i -H 'Origin: http://localhost:3000' http://localhost:8080/api/v1/content/
 | Problem | Cause / fix |
 |---|---|
 | `cURL error 7 … localhost port 3000` (error log / Horizon) | Use `host.docker.internal` in `FRONTEND_REVALIDATE_URL`, then `config:clear` + `horizon:terminate` |
-| `no configuration file provided` | Run `docker compose` from the LaunchKit folder, not your home folder |
+| `no configuration file provided` | Run `docker compose` from the the backend folder, not your home folder |
 | No `RevalidateFrontend` job after a save | `FRONTEND_REVALIDATE_URL` empty or config still cached; Horizon not running (`docker compose ps`) |
 | Job failed with 401 | `FRONTEND_REVALIDATE_SECRET` and `LAUNCHKIT_KEY` differ (restart Next.js after editing `.env.local`) |
 | Job completed but the page is unchanged | Testing with `npm run dev`; use `npm run build && npm start` |
@@ -250,14 +250,14 @@ In production the webhook is just the real URL: `FRONTEND_REVALIDATE_URL=https:/
 ## 8. How revalidation works (and where the code is)
 
 Next.js caches every Content API answer (`cache: 'force-cache'`, tags, 1 hour). That keeps the site fast
-and puts almost no load on LaunchKit. The catch is that edits wouldn't show for up to an hour. So LaunchKit
+and puts almost no load on the backend. The catch is that edits wouldn't show for up to an hour. So the backend
 tells Next.js exactly which tags changed, and only those answers are fetched again on the next visit.
 
 ```
 Staff click Save
  → model saved/deleted          TouchesContent trait               app/Core/Headless/TouchesContent.php
  → contentTags()                e.g. ['pages', 'page:about']       each model (Page, Post, Faq, …)
- → ContentChanges::touch()      clears LaunchKit's API cache,      app/Core/Headless/ContentChanges.php
+ → ContentChanges::touch()      clears the backend's API cache,      app/Core/Headless/ContentChanges.php
                                 adds tags to a pending list,
                                 queues ONE job per 5 seconds
  → RevalidateFrontend job       POST FRONTEND_REVALIDATE_URL       app/Core/Headless/RevalidateFrontend.php
@@ -273,7 +273,7 @@ Staff click Save
 | Settings | `app/Core/Settings/SettingsRepository.php` → `ContentChanges::touch(['site'])` | settings aren't a model |
 | Pending tags + 5 s batching | `app/Core/Headless/ContentChanges.php` | cache keys `content-api.pending-tags`, `content-api.revalidate-scheduled` |
 | Job | `app/Core/Headless/RevalidateFrontend.php` | 3 tries (10 s, 60 s); on failure the tags are put back for the retry |
-| LaunchKit's own response cache | `app/Core/Headless/ContentCache.php` | Redis; `bump()` invalidates everything at once |
+| the backend's own response cache | `app/Core/Headless/ContentCache.php` | Redis; `bump()` invalidates everything at once |
 | Config | `config/starter.php` → `headless` | `FRONTEND_URL`, `FRONTEND_REVALIDATE_URL`, `FRONTEND_REVALIDATE_SECRET`, `CONTENT_API_CACHE` |
 
 Why a queued job instead of calling Next.js during the save: the save stays instant, it still works

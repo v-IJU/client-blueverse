@@ -16,7 +16,7 @@ return [
      |
      */
 
-    // LaunchKit: on when APP_DEBUG=true (local). Installed with --dev only, so never on a production
+    // On when APP_DEBUG=true (local). Installed with --dev only, so never on a production
     // server (composer install --no-dev). Turn off locally with DEBUGBAR_ENABLED=false.
     'enabled' => env('DEBUGBAR_ENABLED'),
     'collect_jobs' => env('DEBUGBAR_COLLECT_JOBS', false),

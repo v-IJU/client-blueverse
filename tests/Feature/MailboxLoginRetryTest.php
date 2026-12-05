@@ -45,7 +45,7 @@ class MailboxLoginRetryTest extends TestCase
 
     private function mailbox(array $attributes = []): Integration
     {
-        return Integration::query()->create($attributes + ['provider' => 'imap', 'name' => 'Gmail', 'account' => 'vijujk.aws@gmail.com', 'status' => 'connected', 'credentials' => ['imap_host' => 'imap.gmail.com'], 'settings' => ['last_uid' => 10]]);
+        return Integration::query()->create($attributes + ['provider' => 'imap', 'name' => 'Gmail', 'account' => 'support@example.com', 'status' => 'connected', 'credentials' => ['imap_host' => 'imap.gmail.com'], 'settings' => ['last_uid' => 10]]);
     }
 
     private function check(Integration $integration, bool $force = false): Integration

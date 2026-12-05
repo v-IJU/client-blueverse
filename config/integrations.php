@@ -4,15 +4,15 @@
 |--------------------------------------------------------------------------
 | Integrations: one-click "Connect Gmail / Outlook" and other services
 |--------------------------------------------------------------------------
-| Clients never create API keys. Dhina Technologies registers ONE app with
-| Google and Microsoft, on ONE central "Connect Hub" (connect.dhinatech.com).
-| Every LaunchKit install connects through that hub. INTEGRATIONS.md has the full guide.
+| Clients never create API keys. One Google app and one Microsoft app are registered
+| once, on ONE central "Connect Hub" (e.g. connect.example.com).
+| Every install connects through that hub. INTEGRATIONS.md has the full guide.
 |
 | Three ways an install can run:
 |   1. Through the central hub (normal for client sites):
 |        INTEGRATIONS_HUB_URL, INTEGRATIONS_HUB_INSTALL_ID, INTEGRATIONS_HUB_SECRET
 |      (the hub admin runs: php artisan integrations:hub-install "Client name" https://client.com)
-|   2. As the hub itself (connect.dhinatech.com): INTEGRATIONS_HUB_SERVER=true + the provider
+|   2. As the hub itself (e.g. connect.example.com): INTEGRATIONS_HUB_SERVER=true + the provider
 |      keys below. It also connects its own mailboxes directly.
 |   3. Standalone with its own provider keys (e.g. a client with their own Microsoft app):
 |      just the provider keys below. This app is then its own hub.

@@ -21,7 +21,7 @@ use Laravel\Mcp\Server\Tool;
  * Add a tool: create a class in Mcp/Tools extending SiteTool, then list it in TOOLS.
  * It is then available to MCP clients AND to the in-panel assistant (Agents/SiteAssistant).
  */
-#[Name('LaunchKit Site')]
+#[Name('Site')]
 #[Version('1.0.0')]
 #[Instructions('Tools for this business\'s website and admin panel: an overview, searching pages and blog posts, reading contact enquiries, and creating blog drafts. Every tool runs with the signed-in user\'s permissions. Drafts are never published automatically; tell the user to review them in the admin panel.')]
 class SiteServer extends Server

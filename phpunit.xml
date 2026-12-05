@@ -28,6 +28,8 @@
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="IMPORT_QUEUE_CONNECTION" value=""/>
+        <env name="IMPORT_QUEUE" value="imports"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="CSP_ENABLED" value="true"/>
         <env name="MEDIA_DISK" value="public"/>

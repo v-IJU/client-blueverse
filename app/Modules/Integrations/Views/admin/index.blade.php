@@ -20,7 +20,7 @@
                 <ul class="mb-2">
                     <li><strong>The client's own app</strong> (their Google Workspace / Microsoft 365 admin registers it, keys in this site's <code>.env</code>). Best for one client: no warnings, no verification.</li>
                     <li><strong>Your own app</strong> (registered once with your personal Google / Microsoft account, keys in this site's <code>.env</code>). Also works for personal Gmail / Outlook.com users.</li>
-                    <li><strong>The Connect Hub</strong>: one central site (e.g. connect.dhinatech.com) holds one Google app and one Microsoft app for <em>all</em> client sites. Each site only gets 3 <code>.env</code> lines; the secrets and refresh tokens stay on the hub. Use it when many clients use Tickets, so you don't register apps per client.</li>
+                    <li><strong>The Connect Hub</strong>: one central site (e.g. connect.example.com) holds one Google app and one Microsoft app for <em>all</em> client sites. Each site only gets 3 <code>.env</code> lines; the secrets and refresh tokens stay on the hub. Use it when many clients use Tickets, so you don't register apps per client.</li>
                 </ul>
                 <p class="mb-0">Not set up yet? "Other email (IMAP)" works right away with the mailbox password or an app password (cPanel, Zoho, Gmail with an app password). Microsoft 365 / Outlook.com no longer accept passwords for IMAP, so they need A, B or C. Each card's <strong>How to set up</strong> button has the exact steps and this site's redirect URLs. Turn the Gmail / Outlook cards on or off in Settings &rsaquo; Integrations.</p>
             </div>

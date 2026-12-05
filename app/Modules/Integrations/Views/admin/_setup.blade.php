@@ -46,6 +46,6 @@
 
     <div class="border rounded-3 p-3">
         <div class="fw-semibold mb-1">C. Through the Connect Hub (many clients, nothing per client)</div>
-        <p class="mb-0">If Dhina Technologies runs the hub, add the three <code>INTEGRATIONS_HUB_*</code> lines it gives you to <code>.env</code> instead of A or B. Why a hub: see "Why the Connect Hub?" at the top of this page.</p>
+        <p class="mb-0">If the hub is run for you, add the three <code>INTEGRATIONS_HUB_*</code> lines it gives you to <code>.env</code> instead of A or B. Why a hub: see "Why the Connect Hub?" at the top of this page.</p>
     </div>
 </div>

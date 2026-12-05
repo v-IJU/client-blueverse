@@ -293,6 +293,31 @@ Keep one table (in this file, a sheet, or your project tool) so you always know 
 
 ---
 
+## 10. Client repo: only the client's README
+
+A client repo keeps **only its own `README.md`** (how to set up and run their project). Delete LaunchKit's other
+guides right after cloning; they stay in LaunchKit, where we read them. Deleting them causes no problems later,
+as long as you run the cleanup line after each LaunchKit merge.
+
+Once, right after starting the client project:
+
+```bash
+git rm -q $(ls *.md | grep -v '^README.md$')        # LaunchKit's guides out
+# write the client's README.md (setup, run, deploy)
+printf '\nREADME.md merge=ours\n' >> .gitattributes   # their README always wins on LaunchKit merges
+git config merge.ours.driver true                     # once per clone
+git add -A && git commit -m "Client README only"
+```
+
+Every LaunchKit update (section 4): after `git merge <tag>`, before committing:
+
+```bash
+git rm -q -f --ignore-unmatch $(ls *.md | grep -v '^README.md$')   # guides that came back or are new
+git checkout --ours README.md 2>/dev/null; git add README.md
+```
+
+---
+
 ## Quick reference
 
 ```bash

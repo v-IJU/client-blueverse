@@ -197,8 +197,8 @@ class ChatBotTest extends TestCase
         $this->post(route('admin.tickets.bot.dismiss'), ['query' => 'gift cards?']);
         $this->assertSame(0, ChatBotEvent::query()->count());
 
-        $this->patch(route('admin.tickets.bot.settings'), ['chat_bot_name' => 'Ask Dhina']);
-        $this->getJson(self::API.'/config')->assertJsonPath('data.bot_name', 'Ask Dhina')->assertJsonPath('data.bot', false);   // unticked = off
+        $this->patch(route('admin.tickets.bot.settings'), ['chat_bot_name' => 'Ask Us']);
+        $this->getJson(self::API.'/config')->assertJsonPath('data.bot_name', 'Ask Us')->assertJsonPath('data.bot', false);   // unticked = off
     }
 
     public function test_admin_preview_and_quick_start_templates(): void
