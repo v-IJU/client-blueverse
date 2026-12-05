@@ -67,15 +67,15 @@ git push origin main --tags
 
 **Several projects on one PC** need their own Docker name and ports, or they clash. Pick the next free column:
 
-| `.env`                 | LaunchKit   | Client 1    | Client 2  | Client 3 |
-| ---------------------- | ----------- | ----------- | --------- | -------- |
-| `COMPOSE_PROJECT_NAME` | `launchkit` | `acme` | `florist` | `school` |
-| `APP_PORT`             | 8090        | 8100        | 8110      | 8120     |
-| `REVERB_PORT`          | 8091        | 8101        | 8111      | 8121     |
-| `FORWARD_DB_PORT`      | 3307        | 3317        | 3327      | 3337     |
-| `FORWARD_PMA_PORT`     | 8082        | 8102        | 8112      | 8122     |
-| `FORWARD_MAILPIT_PORT` | 8025        | 8026        | 8027      | 8028     |
-| `VITE_PORT`            | 5173        | 5174        | 5175      | 5176     |
+| `.env`                 | LaunchKit   | Client 1 | Client 2  | Client 3 |
+| ---------------------- | ----------- | -------- | --------- | -------- |
+| `COMPOSE_PROJECT_NAME` | `launchkit` | `acme`   | `florist` | `school` |
+| `APP_PORT`             | 8090        | 8100     | 8110      | 8120     |
+| `REVERB_PORT`          | 8091        | 8101     | 8111      | 8121     |
+| `FORWARD_DB_PORT`      | 3307        | 3317     | 3327      | 3337     |
+| `FORWARD_PMA_PORT`     | 8082        | 8102     | 8112      | 8122     |
+| `FORWARD_MAILPIT_PORT` | 8025        | 8026     | 8027      | 8028     |
+| `VITE_PORT`            | 5173        | 5174     | 5175      | 5176     |
 
 ---
 
@@ -387,11 +387,16 @@ Clients only merge **tags**, so every release follows the same routine:
    `README_SAAS.md`, `HEADLESS.md` (`grep -rIl -i dhina … | grep -v '\.md$'` must stay empty).
 4. Add the release to `UPDATE.md`: what's new, upgrade steps (migrate, build, settings), breaking changes.
 5. All checks green: `php artisan test`, Pint, Larastan, QA Lab smoke on LaunchKit's staging.
-6. Tag and push:
+6. Tag and push, **from `main`** (check the `*` in `git branch` first; a tag made on another branch leaves
+   `main` behind):
     ```bash
+    git checkout main
+    git add -A && git commit -m "Short description"
     git tag -a v1.4.0 -m "v1.4.0: WhatsApp channel, …"
     git push origin main --tags
     ```
+
+**Guide-only changes** (`.md` files) need no tag: commit and push to `main`. Client repos delete those files anyway.
 
 `v1.4.0` = new features, `v1.4.1` = fixes only (safe to merge any time), `v2.0.0` = breaking changes.
 
@@ -404,8 +409,8 @@ module), release it, then merge that release into the original client and delete
 
 Keep one table (here, a sheet or your project tool) so you always know who is on what:
 
-| Client    | Repo             | Host   | LaunchKit version | Last updated | Ports | Client-only packages | `CLIENT(` changes | Notes                                 |
-| --------- | ---------------- | ------ | ----------------- | ------------ | ----- | -------------------- | ----------------- | ------------------------------------- |
+| Client    | Repo        | Host   | LaunchKit version | Last updated | Ports | Client-only packages | `CLIENT(` changes | Notes                                 |
+| --------- | ----------- | ------ | ----------------- | ------------ | ----- | -------------------- | ----------------- | ------------------------------------- |
 | Acme Corp | client-acme | GitHub | v1.3.1            | 2026-12-05   | 8100  | -                    | 0                 | Admin panel only; website modules off |
 
 ---
