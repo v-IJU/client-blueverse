@@ -43,6 +43,9 @@ RUN groupmod -o -g ${GID} www-data && usermod -o -u ${UID} -g ${GID} www-data \
     && mkdir -p /home/www-data && chown www-data:www-data /home/www-data && usermod -d /home/www-data www-data
 
 COPY docker/php/php.dev.ini /usr/local/etc/php/conf.d/zz-dev.ini
+# On Windows/macOS the project folder belongs to another user than www-data; without this git refuses to
+# work in it ("dubious ownership"), and tools that ask git what changed (pint --dirty, format on save) fail.
+RUN git config --system --add safe.directory /var/www/html
 USER www-data
 CMD ["php-fpm"]
 
