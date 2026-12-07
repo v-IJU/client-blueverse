@@ -9,7 +9,7 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "dedoc/scramble": "^0.13",
         "laravel/ai": "^1.4",
         "laravel/fortify": "^1.44",
@@ -106,21 +106,8 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
-        },
-        "platform": {
-            "php": "8.3.6"
-        },
-        "platform-check": false
+        }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true,
-    "repositories": [
-        {
-            "packagist.org": false
-        },
-        {
-            "type": "composer",
-            "url": "file:///tmp/crepo"
-        }
-    ]
+    "prefer-stable": true
 }
