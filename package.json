@@ -17,8 +17,10 @@
         "trix": "^2.1.15"
     },
     "devDependencies": {
+        "@shufo/prettier-plugin-blade": "^1.16.3",
         "@tailwindcss/vite": "^4.1.11",
         "laravel-vite-plugin": "^3.1",
+        "prettier": "^3.10.2",
         "tailwindcss": "^4.1.11",
         "vite": "^8.0.0"
     }

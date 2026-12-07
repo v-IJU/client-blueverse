@@ -79,7 +79,7 @@ class IntegrationsTicketsTest extends TestCase
             ->assertSee(route('integrations.hub.consented'));
 
         $this->microsoftKeys();
-        $this->actingAs($admin)->get(route('admin.integrations.index'))->assertSee('Connect Outlook / Microsoft 365')->assertSee('IT admin approval link');
+        $this->actingAs($admin)->get(route('admin.integrations.index'))->assertSeeText('Connect Outlook / Microsoft 365')->assertSeeText('IT admin approval link');
     }
 
     public function test_one_click_microsoft_connect_end_to_end_standalone(): void
@@ -442,7 +442,7 @@ class IntegrationsTicketsTest extends TestCase
         // Sending fails for good → marked, then "Try again" re-queues it
         (new SendTicketMessage($message->id))->failed(new \RuntimeException('SMTP down'));
         $this->assertSame('failed', $message->fresh()->delivery_status);
-        $this->actingAs($admin)->get(route('admin.tickets.show', $ticket))->assertSee('Not sent: SMTP down');
+        $this->actingAs($admin)->get(route('admin.tickets.show', $ticket))->assertSeeText('Not sent: SMTP down');
         $this->actingAs($admin)->post(route('admin.tickets.retry', [$ticket, $message]))->assertRedirect();
         $this->assertSame('queued', $message->fresh()->delivery_status);
     }
@@ -533,7 +533,7 @@ class IntegrationsTicketsTest extends TestCase
         $this->actingAs($admin)->patch(route('admin.integrations.update', $integration), ['name' => 'Support', 'tickets' => 1, 'assign_to' => 'role:ticket-agent'])->assertSessionHasNoErrors();
         $this->assertSame('role:ticket-agent', $integration->fresh()->setting('assign_to'));
         $this->actingAs($admin)->patch(route('admin.integrations.update', $integration), ['name' => 'Support', 'assign_to' => 'role:nope'])->assertSessionHasErrors('assign_to');
-        $this->actingAs($admin)->get(route('admin.integrations.index'))->assertSee('Role: Ticket Agent (2 people)');
+        $this->actingAs($admin)->get(route('admin.integrations.index'))->assertSeeText('Role: Ticket Agent (2 people)');
     }
 
     public function test_settings_switch_hides_a_provider_and_blocks_connecting(): void

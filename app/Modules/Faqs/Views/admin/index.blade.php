@@ -6,7 +6,8 @@
             <a href="{{ route('admin.faqs.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add FAQ</a>
         @endcan
         @can('faqs.import')
-            <a href="{{ route('admin.faqs.import') }}" class="btn btn-outline-secondary"><i class="bi bi-upload me-1"></i> Import</a>
+            <a href="{{ route('admin.faqs.import') }}" class="btn btn-outline-secondary"><i class="bi bi-upload me-1"></i>
+                Import</a>
         @endcan
     </x-admin.page-header>
 

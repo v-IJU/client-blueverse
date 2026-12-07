@@ -1,0 +1,11 @@
+vendor/
+node_modules/
+public/
+storage/
+bootstrap/cache/
+*.min.js
+*.min.css
+composer.lock
+package-lock.json
+# Markdown emails: indentation changes the meaning (4 spaces = code block)
+app/Modules/Inbox/Views/mail/

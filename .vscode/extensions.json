@@ -1,0 +1,9 @@
+{
+    "recommendations": [
+        "bmewburn.vscode-intelephense-client",
+        "esbenp.prettier-vscode",
+        "emeraldwalk.RunOnSave",
+        "laravel.vscode-laravel",
+        "editorconfig.editorconfig"
+    ]
+}

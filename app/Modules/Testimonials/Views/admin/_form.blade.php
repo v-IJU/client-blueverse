@@ -15,11 +15,13 @@
     <div class="col-lg-4">
         <x-admin.card>
             <div class="d-grid gap-2">
-                <button class="btn btn-primary">{{ $testimonial->exists ? 'Save changes' : 'Create testimonial' }}</button>
+                <button
+                    class="btn btn-primary">{{ $testimonial->exists ? 'Save changes' : 'Create testimonial' }}</button>
                 <a href="{{ route('admin.testimonials.index') }}" class="btn btn-outline-secondary">Cancel</a>
             </div>
             @if ($testimonial->exists)
-                <div class="small text-secondary mt-3">Created {{ $testimonial->created_at?->diffForHumans() }} · updated {{ $testimonial->updated_at?->diffForHumans() }}</div>
+                <div class="small text-secondary mt-3">Created {{ $testimonial->created_at?->diffForHumans() }} ·
+                    updated {{ $testimonial->updated_at?->diffForHumans() }}</div>
             @endif
         </x-admin.card>
     </div>

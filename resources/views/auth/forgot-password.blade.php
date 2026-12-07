@@ -10,5 +10,6 @@
         <x-admin.form.input name="email" type="email" label="Email address" required autofocus />
         <button class="btn btn-primary btn-lg fs-6">Send reset link</button>
     </form>
-    <a href="{{ route('login') }}" class="d-inline-block mt-3 small fw-semibold"><i class="bi bi-arrow-left"></i> Back to sign in</a>
+    <a href="{{ route('login') }}" class="d-inline-block mt-3 small fw-semibold"><i class="bi bi-arrow-left"></i> Back to
+        sign in</a>
 @endsection

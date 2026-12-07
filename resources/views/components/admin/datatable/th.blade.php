@@ -5,10 +5,12 @@
         $active = $table->currentSort() === $sort;
         $dir = $active ? $table->currentDirection() : null;
     @endphp
-    <th {{ $attributes->class(['sortable', 'sorted' => $active]) }} aria-sort="{{ $dir === 'asc' ? 'ascending' : ($dir === 'desc' ? 'descending' : 'none') }}">
+    <th {{ $attributes->class(['sortable', 'sorted' => $active]) }}
+        aria-sort="{{ $dir === 'asc' ? 'ascending' : ($dir === 'desc' ? 'descending' : 'none') }}">
         <a href="{{ $table->sortUrl($sort) }}" data-datatable-link>
             {{ $slot }}
-            <i class="bi {{ $dir === 'asc' ? 'bi-sort-up' : ($dir === 'desc' ? 'bi-sort-down' : 'bi-arrow-down-up') }}"></i>
+            <i
+                class="bi {{ $dir === 'asc' ? 'bi-sort-up' : ($dir === 'desc' ? 'bi-sort-down' : 'bi-arrow-down-up') }}"></i>
         </a>
     </th>
 @else

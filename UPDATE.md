@@ -146,6 +146,11 @@ docker compose exec app php artisan test
         `composer.json` (`company/app`); the chat widget's JS API `window.LaunchKitChat` is now `window.SiteChat`.
         `README_DEVELOPER.md`, `README_SAAS.md`, `HEADLESS.md` have no company name or repo links.
         `tests/Unit/.gitkeep` added (fresh clones could not run the tests). `php artisan optimize:clear`, Ctrl+F5 once.
+      - **Formatting (v1.4.0):** every Blade view is formatted with Prettier (`.prettierrc`, `.prettierignore`); no visible
+        text changed (all 83 pages compared). PHP stays on Pint. VS Code formats on save (`.vscode/settings.json`:
+        Pint in Docker for `.php`, Prettier for Blade/JS/CSS). Once per LaunchKit copy:
+        `docker compose run --rm node npm install -D prettier@3.10.2 @shufo/prettier-plugin-blade@1.16.3`.
+        Tests that check visible text use `assertSeeText` (ignores line breaks), not `assertSee`.
 14. **Headless (only if the website is a separate Next.js / React app):** add the `FRONTEND_*`, `CORS_ALLOWED_ORIGINS`, `CONTENT_API_CACHE` lines from `.env.example`, then follow `HEADLESS.md`. Test: `curl http://localhost:8080/api/v1/content/site`. Without `FRONTEND_URL` nothing changes.
 15. Going live? Follow `DEPLOY.md` (first install, HTTPS, backups to S3, launch checklist).
 16. Optional demo customers: `docker compose exec app php artisan db:seed --class="App\Modules\Customers\Database\Seeders\CustomerSeeder"`, then sign in at `/account/login` with `demo@customer.test` / `Secret#123`.

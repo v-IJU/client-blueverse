@@ -7,7 +7,8 @@
 
     <form method="POST" action="{{ route('password.confirm') }}" class="d-flex flex-column gap-3">
         @csrf
-        <x-admin.form.input name="password" type="password" label="Password" required autofocus autocomplete="current-password" />
+        <x-admin.form.input name="password" type="password" label="Password" required autofocus
+            autocomplete="current-password" />
         <button class="btn btn-primary btn-lg fs-6">Confirm</button>
     </form>
 @endsection

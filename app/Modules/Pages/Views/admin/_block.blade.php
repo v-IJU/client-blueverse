@@ -14,11 +14,17 @@
             </div>
         </div>
         <div class="d-flex gap-1">
-            <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" data-block-up aria-label="Move up"><i class="bi bi-arrow-up"></i></button>
-            <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" data-block-down aria-label="Move down"><i class="bi bi-arrow-down"></i></button>
-            <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" data-block-duplicate aria-label="Duplicate"><i class="bi bi-copy"></i></button>
-            <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#body-{{ $token }}" aria-label="Show or hide fields"><i class="bi bi-chevron-expand"></i></button>
-            <button type="button" class="btn btn-sm btn-icon btn-outline-danger" data-block-remove aria-label="Remove block"><i class="bi bi-trash"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" data-block-up
+                aria-label="Move up"><i class="bi bi-arrow-up"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" data-block-down
+                aria-label="Move down"><i class="bi bi-arrow-down"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" data-block-duplicate
+                aria-label="Duplicate"><i class="bi bi-copy"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" data-bs-toggle="collapse"
+                data-bs-target="#body-{{ $token }}" aria-label="Show or hide fields"><i
+                    class="bi bi-chevron-expand"></i></button>
+            <button type="button" class="btn btn-sm btn-icon btn-outline-danger" data-block-remove
+                aria-label="Remove block"><i class="bi bi-trash"></i></button>
         </div>
     </div>
     <div class="collapse show" id="body-{{ $token }}">
@@ -36,36 +42,50 @@
                         @switch($field['type'])
                             @case('editor')
                                 <label class="form-label" for="{{ $id }}">{{ $field['label'] }}</label>
-                                <input type="hidden" id="{{ $id }}" name="{{ $fieldName }}" value="{{ $value }}">
-                                <trix-editor input="{{ $id }}" class="form-control trix-content" style="min-height: 160px"></trix-editor>
-                                @break
+                                <input type="hidden" id="{{ $id }}" name="{{ $fieldName }}"
+                                    value="{{ $value }}">
+                                <trix-editor input="{{ $id }}" class="form-control trix-content"
+                                    style="min-height: 160px"></trix-editor>
+                            @break
+
                             @case('textarea')
                                 <label class="form-label" for="{{ $id }}">{{ $field['label'] }}</label>
                                 <textarea id="{{ $id }}" name="{{ $fieldName }}" rows="3" class="form-control">{{ $value }}</textarea>
-                                @break
+                            @break
+
                             @case('select')
                                 <label class="form-label" for="{{ $id }}">{{ $field['label'] }}</label>
                                 <select id="{{ $id }}" name="{{ $fieldName }}" class="form-select">
                                     @foreach ($field['options'] as $optValue => $optLabel)
-                                        <option value="{{ $optValue }}" @selected((string) $value === (string) $optValue)>{{ $optLabel }}</option>
+                                        <option value="{{ $optValue }}" @selected((string) $value === (string) $optValue)>{{ $optLabel }}
+                                        </option>
                                     @endforeach
                                 </select>
-                                @break
+                            @break
+
                             @case('toggle')
                                 <div class="form-check form-switch">
                                     <input type="hidden" name="{{ $fieldName }}" value="0">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="{{ $id }}" name="{{ $fieldName }}" value="1" @checked($value)>
+                                    <input class="form-check-input" type="checkbox" role="switch" id="{{ $id }}"
+                                        name="{{ $fieldName }}" value="1" @checked($value)>
                                     <label class="form-check-label" for="{{ $id }}">{{ $field['label'] }}</label>
                                 </div>
-                                @break
+                            @break
+
                             @case('media')
                                 <x-admin.form.media :name="$fieldName" :label="$field['label']" :value="$value" />
-                                @break
+                            @break
+
                             @default
                                 <label class="form-label" for="{{ $id }}">{{ $field['label'] }}</label>
-                                <input type="{{ $field['type'] === 'number' ? 'number' : ($field['type'] === 'url' ? 'url' : 'text') }}" id="{{ $id }}" name="{{ $fieldName }}" value="{{ $value }}" class="form-control">
+                                <input
+                                    type="{{ $field['type'] === 'number' ? 'number' : ($field['type'] === 'url' ? 'url' : 'text') }}"
+                                    id="{{ $id }}" name="{{ $fieldName }}" value="{{ $value }}"
+                                    class="form-control">
                         @endswitch
-                        @if (! empty($field['hint']))<div class="form-text">{{ $field['hint'] }}</div>@endif
+                        @if (!empty($field['hint']))
+                            <div class="form-text">{{ $field['hint'] }}</div>
+                        @endif
                     </div>
                 @endforeach
             </div>

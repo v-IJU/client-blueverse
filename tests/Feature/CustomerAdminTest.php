@@ -54,7 +54,7 @@ class CustomerAdminTest extends TestCase
 
         $customer->addresses()->create(['label' => 'Home', 'name' => 'Meera', 'line1' => '7 Beach Rd', 'city' => 'Kochi', 'country' => 'India']);
         $this->get(route('admin.customers.show', $customer))->assertOk()
-            ->assertSee('Meera Das')->assertSee('7 Beach Rd')->assertSee('VIP')->assertSee('Send password reset link');
+            ->assertSee('Meera Das')->assertSee('7 Beach Rd')->assertSee('VIP')->assertSeeText('Send password reset link');
 
         $this->put(route('admin.customers.update', $customer), ['name' => 'Meera D', 'email' => 'meera@example.com', 'status' => 'active', 'email_verified' => 1])
             ->assertRedirect(route('admin.customers.show', $customer));

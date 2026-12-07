@@ -6,6 +6,7 @@
     @if ($label)
         <button {{ $attributes->class(['btn btn-sm btn-outline-success']) }}>{{ $label }}</button>
     @else
-        <button {{ $attributes->class(['btn btn-sm btn-icon btn-outline-success']) }} aria-label="Restore" data-bs-toggle="tooltip" title="Restore"><i class="bi bi-arrow-counterclockwise"></i></button>
+        <button {{ $attributes->class(['btn btn-sm btn-icon btn-outline-success']) }} aria-label="Restore"
+            data-bs-toggle="tooltip" title="Restore"><i class="bi bi-arrow-counterclockwise"></i></button>
     @endif
 </form>

@@ -1,7 +1,8 @@
 @extends('layouts.web')
 
 @section('title', $heading)
-@section('meta_description', isset($current) ? ($current->description ?: 'Posts about '.$current->name) : 'News, guides and updates from '.setting('site_name', config('app.name')))
+@section('meta_description', isset($current) ? ($current->description ?: 'Posts about ' . $current->name) : 'News,
+    guides and updates from ' . setting('site_name', config('app.name')))
 
 @section('content')
     <section class="border-b border-slate-200 bg-slate-50 py-14">
@@ -9,9 +10,20 @@
             <p class="eyebrow">{{ __('Blog') }}</p>
             <h1 class="mt-2 text-4xl font-bold tracking-tight text-ink">{{ $heading }}</h1>
             <div class="mt-6 flex flex-wrap gap-2">
-                <a href="{{ route('blog.index') }}" @class(['rounded-full px-4 py-1.5 text-sm font-semibold', 'bg-brand-600 text-white' => ! isset($current), 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100' => isset($current)])>All</a>
+                <a href="{{ route('blog.index') }}" @class([
+                    'rounded-full px-4 py-1.5 text-sm font-semibold',
+                    'bg-brand-600 text-white' => !isset($current),
+                    'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100' => isset(
+                        $current),
+                ])>All</a>
                 @foreach ($categories as $category)
-                    <a href="{{ route('blog.category', $category) }}" @class(['rounded-full px-4 py-1.5 text-sm font-semibold', 'bg-brand-600 text-white' => isset($current) && $current->is($category), 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100' => ! (isset($current) && $current->is($category))])>
+                    <a href="{{ route('blog.category', $category) }}" @class([
+                        'rounded-full px-4 py-1.5 text-sm font-semibold',
+                        'bg-brand-600 text-white' => isset($current) && $current->is($category),
+                        'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100' => !(
+                            isset($current) && $current->is($category)
+                        ),
+                    ])>
                         {{ $category->name }} <span class="opacity-60">{{ $category->posts_count }}</span>
                     </a>
                 @endforeach

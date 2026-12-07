@@ -1,6 +1,12 @@
 @php
     $posts = module_enabled('blog')
-        ? \App\Modules\Blog\Models\Post::query()->published()->with(['category', 'translations'])->latest('published_at')->limit(max(1, min(12, (int) ($data['count'] ?? 3))))->get()->map->localized()
+        ? \App\Modules\Blog\Models\Post::query()
+            ->published()
+            ->with(['category', 'translations'])
+            ->latest('published_at')
+            ->limit(max(1, min(12, (int) ($data['count'] ?? 3))))
+            ->get()
+            ->map->localized()
         : collect();
 @endphp
 @if ($posts->isNotEmpty())

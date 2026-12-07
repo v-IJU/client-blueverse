@@ -26,7 +26,8 @@
 @section('content')
     <x-admin.page-header title="Team chat" :breadcrumbs="['Team chat']">
         @can('settings.view')
-            <a href="{{ route('admin.settings.edit', ['tab' => 'chat']) }}" class="btn btn-outline-secondary"><i class="bi bi-gear me-1"></i> Chat settings</a>
+            <a href="{{ route('admin.settings.edit', ['tab' => 'chat']) }}" class="btn btn-outline-secondary"><i
+                    class="bi bi-gear me-1"></i> Chat settings</a>
         @endcan
     </x-admin.page-header>
 
@@ -36,7 +37,8 @@
             <div class="chat-side-head">
                 <div class="position-relative flex-fill">
                     <i class="bi bi-search chat-search-icon"></i>
-                    <input type="search" class="form-control" data-chat-filter placeholder="{{ $canStart ? 'Search or start a chat…' : 'Search chats…' }}" autocomplete="off">
+                    <input type="search" class="form-control" data-chat-filter
+                        placeholder="{{ $canStart ? 'Search or start a chat…' : 'Search chats…' }}" autocomplete="off">
                 </div>
             </div>
             <div class="chat-side-list" data-chat-list>
@@ -66,7 +68,8 @@
 
             <div class="chat-thread d-none" data-chat-thread>
                 <header class="chat-head">
-                    <button type="button" class="btn btn-icon btn-link text-body d-md-none" data-chat-back aria-label="Back"><i class="bi bi-arrow-left"></i></button>
+                    <button type="button" class="btn btn-icon btn-link text-body d-md-none" data-chat-back
+                        aria-label="Back"><i class="bi bi-arrow-left"></i></button>
                     <span class="avatar" data-chat-avatar></span>
                     <div class="lh-sm min-w-0">
                         <div class="fw-semibold text-truncate" data-chat-name></div>
@@ -75,7 +78,8 @@
                 </header>
 
                 <div class="chat-messages" data-chat-messages>
-                    <div class="text-center py-2 d-none" data-chat-more><button type="button" class="btn btn-sm btn-outline-secondary">Load earlier messages</button></div>
+                    <div class="text-center py-2 d-none" data-chat-more><button type="button"
+                            class="btn btn-sm btn-outline-secondary">Load earlier messages</button></div>
                     <div data-chat-items></div>
                 </div>
 
@@ -83,22 +87,28 @@
                     <div class="chat-emoji-panel d-none" data-chat-emoji-panel></div>
                     <div class="chat-recording d-none" data-chat-recording>
                         <span class="chat-rec-dot"></span> Recording <span data-chat-rec-time>0:00</span>
-                        <button type="button" class="btn btn-sm btn-link text-danger ms-auto" data-chat-rec-cancel>Cancel</button>
-                        <button type="button" class="btn btn-sm btn-primary" data-chat-rec-send><i class="bi bi-send"></i> Send</button>
+                        <button type="button" class="btn btn-sm btn-link text-danger ms-auto"
+                            data-chat-rec-cancel>Cancel</button>
+                        <button type="button" class="btn btn-sm btn-primary" data-chat-rec-send><i class="bi bi-send"></i>
+                            Send</button>
                     </div>
                     <div class="chat-compose-row" data-chat-compose-row>
-                        <button type="button" class="btn btn-icon btn-link text-body" data-chat-emoji aria-label="Emoji" title="Emoji"><i class="bi bi-emoji-smile fs-5"></i></button>
+                        <button type="button" class="btn btn-icon btn-link text-body" data-chat-emoji aria-label="Emoji"
+                            title="Emoji"><i class="bi bi-emoji-smile fs-5"></i></button>
                         @if ($allowImages || $allowFiles)
-                            <label class="btn btn-icon btn-link text-body mb-0" title="Photo or file (max {{ $maxMb }} MB)" aria-label="Attach">
+                            <label class="btn btn-icon btn-link text-body mb-0"
+                                title="Photo or file (max {{ $maxMb }} MB)" aria-label="Attach">
                                 <i class="bi bi-paperclip fs-5"></i>
                                 <input type="file" class="d-none" data-chat-file accept="{{ $accept }}">
                             </label>
                         @endif
                         <textarea class="form-control" rows="1" maxlength="5000" placeholder="Type a message" data-chat-input></textarea>
                         @if ($allowVoice)
-                            <button type="button" class="btn btn-icon btn-link text-body" data-chat-mic aria-label="Record a voice note" title="Voice note"><i class="bi bi-mic fs-5"></i></button>
+                            <button type="button" class="btn btn-icon btn-link text-body" data-chat-mic
+                                aria-label="Record a voice note" title="Voice note"><i class="bi bi-mic fs-5"></i></button>
                         @endif
-                        <button type="submit" class="btn btn-primary btn-icon" aria-label="Send" title="Send (Enter)"><i class="bi bi-send"></i></button>
+                        <button type="submit" class="btn btn-primary btn-icon" aria-label="Send" title="Send (Enter)"><i
+                                class="bi bi-send"></i></button>
                     </div>
                     <div class="small text-danger px-2 pt-1 d-none" data-chat-error></div>
                 </form>

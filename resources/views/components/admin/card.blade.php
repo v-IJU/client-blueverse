@@ -4,10 +4,16 @@
     @if ($title || isset($actions))
         <div class="card-header">
             <div>
-                @if ($title)<h2>{{ $title }}</h2>@endif
-                @if ($subtitle)<small class="text-secondary">{{ $subtitle }}</small>@endif
+                @if ($title)
+                    <h2>{{ $title }}</h2>
+                @endif
+                @if ($subtitle)
+                    <small class="text-secondary">{{ $subtitle }}</small>
+                @endif
             </div>
-            @isset($actions)<div class="d-flex flex-wrap gap-2 align-items-center">{{ $actions }}</div>@endisset
+            @isset($actions)
+                <div class="d-flex flex-wrap gap-2 align-items-center">{{ $actions }}</div>
+            @endisset
         </div>
     @endif
     @if ($flush)
