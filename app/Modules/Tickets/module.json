@@ -3,15 +3,32 @@
     "slug": "tickets",
     "description": "Support tickets from connected mailboxes (Gmail, Outlook, IMAP): every email becomes a ticket or a reply, staff answer from the same address. Assign, statuses, internal notes.",
     "version": "1.0.0",
-    "enabled": true,
+    "enabled": false,
     "core": false,
     "order": 4,
     "central": true,
     "tenant": true,
     "permissions": [
-        { "key": "tickets", "label": "Tickets", "actions": ["view", "reply", "manage", "delete"] }
+        {
+            "key": "tickets",
+            "label": "Tickets",
+            "actions": [
+                "view",
+                "reply",
+                "manage",
+                "delete"
+            ]
+        }
     ],
     "menu": [
-        { "key": "tickets", "group": "Main", "label": "Tickets", "icon": "bi-ticket-detailed", "route": "admin.tickets.index", "permission": "tickets.view", "order": 3 }
+        {
+            "key": "tickets",
+            "group": "Main",
+            "label": "Tickets",
+            "icon": "bi-ticket-detailed",
+            "route": "admin.tickets.index",
+            "permission": "tickets.view",
+            "order": 3
+        }
     ]
 }

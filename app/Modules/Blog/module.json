@@ -3,7 +3,7 @@
     "slug": "blog",
     "description": "Blog posts with categories, tags, SEO fields and scheduled publishing.",
     "version": "1.0.0",
-    "enabled": true,
+    "enabled": false,
     "core": false,
     "order": 30,
     "central": true,
