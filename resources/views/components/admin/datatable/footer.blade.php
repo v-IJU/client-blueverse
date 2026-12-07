@@ -5,15 +5,18 @@
     <div class="d-flex align-items-center gap-3 text-secondary small">
         <label class="d-flex align-items-center gap-2 mb-0">
             Show
-            <select class="form-select form-select-sm" style="width: auto" data-datatable-per-page aria-label="Rows per page">
+            <select class="form-select form-select-sm" style="width: auto" data-datatable-per-page
+                aria-label="Rows per page">
                 @foreach ($table->perPageOptions() as $n)
-                    <option value="{{ $table->url(['per_page' => $n, 'page' => null]) }}" @selected($table->currentPerPage() === $n)>{{ $n }}</option>
+                    <option value="{{ $table->url(['per_page' => $n, 'page' => null]) }}" @selected($table->currentPerPage() === $n)>
+                        {{ $n }}</option>
                 @endforeach
             </select>
         </label>
         <span>
             @if ($rows->total())
-                Showing {{ number_format($rows->firstItem()) }}–{{ number_format($rows->lastItem()) }} of {{ number_format($rows->total()) }} {{ $label }}
+                Showing {{ number_format($rows->firstItem()) }}–{{ number_format($rows->lastItem()) }} of
+                {{ number_format($rows->total()) }} {{ $label }}
             @else
                 No {{ $label }}
             @endif

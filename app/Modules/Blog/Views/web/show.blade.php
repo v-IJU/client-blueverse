@@ -17,28 +17,42 @@
 
 @section('content')
     @unless ($post->isLive())
-        <div class="bg-amber-50 text-amber-800"><div class="container-site py-2 text-sm font-medium">Preview — this post is not live yet ({{ $post->status }}).</div></div>
+        <div class="bg-amber-50 text-amber-800">
+            <div class="container-site py-2 text-sm font-medium">Preview — this post is not live yet ({{ $post->status }}).</div>
+        </div>
     @endunless
 
     <article class="py-14 sm:py-20">
         <header class="container-site max-w-3xl">
             <a href="{{ route('blog.index') }}" class="text-sm font-semibold text-brand-700">&larr; All posts</a>
             <div class="mt-6 flex flex-wrap items-center gap-3 text-sm text-slate-500">
-                @if ($post->category)<a href="{{ route('blog.category', $post->category) }}" class="rounded-full bg-brand-50 px-3 py-1 font-semibold text-brand-700">{{ $post->category->name }}</a>@endif
-                <time datetime="{{ $post->published_at?->toDateString() }}">{{ $post->published_at?->format('d F Y') }}</time>
+                @if ($post->category)
+                    <a href="{{ route('blog.category', $post->category) }}"
+                        class="rounded-full bg-brand-50 px-3 py-1 font-semibold text-brand-700">{{ $post->category->name }}</a>
+                @endif
+                <time
+                    datetime="{{ $post->published_at?->toDateString() }}">{{ $post->published_at?->format('d F Y') }}</time>
                 <span aria-hidden="true">·</span>
                 <span>{{ __(':minutes min read', ['minutes' => $post->readingMinutes()]) }}</span>
             </div>
             <h1 class="mt-4 text-4xl leading-tight font-bold tracking-tight text-ink sm:text-5xl">{{ $post->title }}</h1>
-            @if ($post->excerpt)<p class="mt-5 text-xl text-slate-600">{{ $post->excerpt }}</p>@endif
+            @if ($post->excerpt)
+                <p class="mt-5 text-xl text-slate-600">{{ $post->excerpt }}</p>
+            @endif
             @if ($post->author)
                 <div class="mt-8 flex items-center gap-3">
-                    <span class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-brand-100 font-semibold text-brand-700">
-                        @if ($post->author->avatar_url)<img src="{{ $post->author->avatar_url }}" alt="" class="h-full w-full object-cover">@else{{ initials($post->author->name) }}@endif
+                    <span
+                        class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-brand-100 font-semibold text-brand-700">
+                        @if ($post->author->avatar_url)
+                            <img src="{{ $post->author->avatar_url }}" alt=""
+                                class="h-full w-full object-cover">@else{{ initials($post->author->name) }}
+                        @endif
                     </span>
                     <div>
                         <div class="font-semibold text-ink">{{ $post->author->name }}</div>
-                        @if ($post->author->job_title)<div class="text-sm text-slate-500">{{ $post->author->job_title }}</div>@endif
+                        @if ($post->author->job_title)
+                            <div class="text-sm text-slate-500">{{ $post->author->job_title }}</div>
+                        @endif
                     </div>
                 </div>
             @endif
@@ -55,7 +69,8 @@
             @if ($post->tags)
                 <div class="mt-10 flex flex-wrap gap-2 border-t border-slate-200 pt-6">
                     @foreach ($post->tags as $tag)
-                        <a href="{{ route('blog.index', ['tag' => $tag]) }}" class="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700 hover:bg-slate-200">#{{ $tag }}</a>
+                        <a href="{{ route('blog.index', ['tag' => $tag]) }}"
+                            class="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700 hover:bg-slate-200">#{{ $tag }}</a>
                     @endforeach
                 </div>
             @endif

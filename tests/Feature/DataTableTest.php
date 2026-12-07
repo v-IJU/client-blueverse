@@ -36,19 +36,19 @@ class DataTableTest extends TestCase
         $this->get($this->admin('faqs?per_page=10&sort=question&dir=asc'))
             ->assertOk()
             ->assertSeeInOrder(['Question 01', 'Question 02', 'Question 03'])
-            ->assertSee('Showing 1–10 of 30', false);
+            ->assertSeeText('Showing 1–10 of 30');
 
         $this->get($this->admin('faqs?sort=question&dir=desc&per_page=10'))
             ->assertSeeInOrder(['Question 30', 'Question 29']);
 
         $this->get($this->admin('faqs?status=1&per_page=100'))
             ->assertSee('Question 02')->assertDontSee('Question 01')
-            ->assertSee('of 15', false);
+            ->assertSeeText('of 15');
 
-        $this->get($this->admin('faqs?q=Billing'))->assertSee('of 10', false);
+        $this->get($this->admin('faqs?q=Billing'))->assertSeeText('of 10');
 
         // Unknown sort column and odd per-page values fall back to safe defaults.
-        $this->get($this->admin('faqs?sort=password&per_page=9999'))->assertOk()->assertSee('of 30', false);
+        $this->get($this->admin('faqs?sort=password&per_page=9999'))->assertOk()->assertSeeText('of 30');
     }
 
     public function test_date_range_filter(): void
@@ -56,7 +56,7 @@ class DataTableTest extends TestCase
         $this->actingAs($this->superAdmin());
 
         $from = now()->subDays(5)->toDateString();
-        $this->get($this->admin("faqs?from={$from}&per_page=100"))->assertSee('of 5', false);
+        $this->get($this->admin("faqs?from={$from}&per_page=100"))->assertSeeText('of 5');
     }
 
     public function test_ajax_request_returns_only_the_rows(): void

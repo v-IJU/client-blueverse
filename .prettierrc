@@ -1,0 +1,10 @@
+{
+    "plugins": ["@shufo/prettier-plugin-blade"],
+    "printWidth": 120,
+    "tabWidth": 4,
+    "singleQuote": true,
+    "overrides": [
+        { "files": ["*.blade.php"], "options": { "parser": "blade", "tabWidth": 4 } },
+        { "files": ["*.json", "*.yml", "*.yaml"], "options": { "tabWidth": 2 } }
+    ]
+}

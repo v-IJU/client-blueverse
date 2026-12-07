@@ -18,7 +18,8 @@
                 <a href="{{ route('admin.faqs.index') }}" class="btn btn-outline-secondary">Cancel</a>
             </div>
             @if ($faq->exists)
-                <div class="small text-secondary mt-3">Created {{ $faq->created_at?->diffForHumans() }} · updated {{ $faq->updated_at?->diffForHumans() }}</div>
+                <div class="small text-secondary mt-3">Created {{ $faq->created_at?->diffForHumans() }} · updated
+                    {{ $faq->updated_at?->diffForHumans() }}</div>
             @endif
         </x-admin.card>
     </div>

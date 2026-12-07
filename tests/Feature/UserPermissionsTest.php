@@ -25,7 +25,7 @@ class UserPermissionsTest extends TestCase
 
         $this->assertTrue($priya->fresh()->can('customers.create'));
         $this->assertFalse($other->fresh()->can('customers.view'));
-        $this->get(route('admin.users.index'))->assertSee('+2 extra');
+        $this->get(route('admin.users.index'))->assertSeeText('+2 extra');
         $this->assertDatabaseHas('activity_log', ['event' => 'permissions', 'subject_id' => $priya->id]);
 
         // Priya sees the Customers menu and page; the other editor doesn't.

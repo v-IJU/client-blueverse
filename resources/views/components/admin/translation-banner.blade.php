@@ -6,10 +6,13 @@
         <i class="bi bi-translate fs-5"></i>
         <div class="flex-fill">
             <strong>{{ \App\Core\Localization\Locales::name($record->locale) }} translation</strong> of
-            “{{ $original->title }}”. Visitors who choose {{ \App\Core\Localization\Locales::name($record->locale, true) }} see this version at the original's URL once it is published.
+            “{{ $original->title }}”. Visitors who choose
+            {{ \App\Core\Localization\Locales::name($record->locale, true) }} see this version at the original's URL
+            once it is published.
         </div>
         <a href="{{ route($editRoute, $original) }}" class="btn btn-sm btn-outline-secondary">Edit the original</a>
     </div>
 @elseif ($record->exists && \App\Core\Localization\Locales::translatable())
-    <div class="small text-secondary mb-3"><i class="bi bi-translate me-1"></i>Translations: use the language badges on the list page.</div>
+    <div class="small text-secondary mb-3"><i class="bi bi-translate me-1"></i>Translations: use the language badges on
+        the list page.</div>
 @endif

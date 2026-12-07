@@ -20,7 +20,8 @@
                 <a href="{{ route('admin.sliders.index') }}" class="btn btn-outline-secondary">Cancel</a>
             </div>
             @if ($slider->exists)
-                <div class="small text-secondary mt-3">Created {{ $slider->created_at?->diffForHumans() }} · updated {{ $slider->updated_at?->diffForHumans() }}</div>
+                <div class="small text-secondary mt-3">Created {{ $slider->created_at?->diffForHumans() }} · updated
+                    {{ $slider->updated_at?->diffForHumans() }}</div>
             @endif
         </x-admin.card>
     </div>

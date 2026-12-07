@@ -1,0 +1,21 @@
+{
+    "editor.formatOnSave": true,
+    "intelephense.format.enable": false,
+    "files.associations": { "*.blade.php": "blade" },
+
+    "[php]": { "editor.formatOnSave": false },
+    "[blade]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+    "[javascript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+    "[css]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+    "[json]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+
+    "emeraldwalk.runonsave": {
+        "commands": [
+            {
+                "match": "\\.php$",
+                "notMatch": "\\.blade\\.php$",
+                "cmd": "docker compose exec -T app ./vendor/bin/pint --dirty"
+            }
+        ]
+    }
+}
